@@ -1,0 +1,51 @@
+# Build output
+build/
+out/
+.vs/
+.vscode/
+dist/
+__pycache__/
+.venv/
+*.log
+*.trace
+*.dmp
+*.rdc
+tests/output/
+
+# Reverse-engineering scratch (a Ghidra database was once committed by accident)
+re/exports/
+re/bench/
+re/captures/
+re/symbols/
+re/ghidra/*.rep/
+
+# Game data: never in Git
+# Note: *.bin may hide legitimate binaries; un-ignore them explicitly (!path/file.bin).
+*.iso
+*.cue
+*.bin
+*.img
+*.chd
+*.ccd
+*.sub
+*.pce
+*.nes
+*.sfc
+*.smc
+*.gb
+*.gbc
+*.gba
+*.z64
+*.n64
+*.sms
+*.gg
+*.32x
+syscard*
+*bios*.rom
+saves/
+games/*/generated/
+roms/*
+!roms/README.md
+
+# project
+re/ghidra/*.gpr

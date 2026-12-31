@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MM9Revival</title>
+<meta name="description" content="A mod for Might and Magic IX: Writ of Fate. New renderer, widescreen, shadows, water, bug fixes and a better map.">
+<meta property="og:title" content="MM9Revival, a mod for Might and Magic IX">
+<meta property="og:description" content="New renderer, widescreen, shadows, water, bug fixes and a better map.">
+<meta property="og:image" content="https://fabiano-gelain.github.io/MM9Revival/img/isle_after.webp">
+<link rel="icon" href="img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500;700&family=Alegreya:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page" id="top">
+
+<header>
+  <h1><img src="img/title.webp" alt="Might and Magic IX Revival" width="472" height="201"></h1>
+</header>
+
+<nav>
+  <a href="#about">About</a>
+  <a href="#graphics">Graphics</a>
+  <a href="#gameplay">Gameplay</a>
+  <a href="#fixes">Fixes</a>
+  <a href="#launcher">Launcher</a>
+  <a href="#install">Install</a>
+  <a href="#credits">Credits</a>
+  <a class="play" href="https://github.com/Fabiano-Gelain/MM9Revival/releases/latest">Download</a>
+</nav>
+
+<main>
+
+<section id="about">
+  <p class="lead">MM9Revival is a graphics, gameplay and bug fix mod for <i>Might and Magic IX: Writ of Fate</i>.</p>
+  <p>The game was released unfinished in 2002, and New World Computing closed the next year along with 3DO. The goal is to complete part of what was not delivered, without drastically changing the art style of the game.</p>
+  <p>Many effects use the game's own engine, like the water reflections and the lamp lights. Others, like the shadows and the water waves, were created from scratch using a new Direct3D 11 renderer.</p>
+  <p class="get"><a class="play" href="https://github.com/Fabiano-Gelain/MM9Revival/releases/latest">Download 1.0.0</a> <a href="https://github.com/Fabiano-Gelain/MM9Revival">Source on GitHub</a></p>
+</section>
+
+<section id="graphics">
+  <h2>Graphics</h2>
+  <p>Same save on both sides. Original: GOG version, 800x600. Mod: 2560x1440, MSAA 8x (default is 4x).</p>
+
+  <h3>Water</h3>
+  <ul>
+    <li>Reflections of the scenery and characters on the water.</li>
+    <li>Waves, and ripples when it rains.</li>
+    <li>Transparent water in shallow places and fountains. Fountains were opaque in the original.</li>
+  </ul>
+    <figure class="pair" data-pair="isle">
+      <div class="shots">
+        <button type="button" class="b" aria-label="Open the original picture: The wooden pier and ruined castle on the Isle of Ashes"><img src="img/isle_before.webp" alt="The wooden pier and ruined castle on the Isle of Ashes, original game" width="800" height="600" loading="lazy"><i>Original</i></button>
+        <button type="button" class="a" aria-label="Open the MM9Revival picture: The wooden pier and ruined castle on the Isle of Ashes"><img src="img/isle_after.webp" data-full="img/isle_after_full.webp" alt="The wooden pier and ruined castle on the Isle of Ashes, with MM9Revival" width="1280" height="720" loading="lazy"><i>MM9Revival</i></button>
+      </div>
+      <figcaption>Isle of Ashes.</figcaption>
+    </figure>
+    <figure class="pair" data-pair="ship">
+      <div class="shots">
+        <button type="button" class="b" aria-label="Open the original picture: A longship moored at a wooden pier in Guberland"><img src="img/ship_before.webp" alt="A longship moored at a wooden pier in Guberland, original game" width="800" height="600" loading="lazy"><i>Original</i></button>
+        <button type="button" class="a" aria-label="Open the MM9Revival picture: A longship moored at a wooden pier in Guberland"><img src="img/ship_after.webp" data-full="img/ship_after_full.webp" alt="A longship moored at a wooden pier in Guberland, with MM9Revival" width="1280" height="720" loading="lazy"><i>MM9Revival</i></button>
+      </div>
+      <figcaption>Guberland. The gray sky is the original fog.</figcaption>
+    </figure>
+    <figure class="pair" data-pair="fountain">
+      <div class="shots">
+        <button type="button" class="b" aria-label="Open the original picture: A round stone fountain in front of the town wall"><img src="img/fountain_before.webp" alt="A round stone fountain in front of the town wall, original game" width="800" height="600" loading="lazy"><i>Original</i></button>
+        <button type="button" class="a" aria-label="Open the MM9Revival picture: A round stone fountain in front of the town wall"><img src="img/fountain_after.webp" data-full="img/fountain_after_full.webp" alt="A round stone fountain in front of the town wall, with MM9Revival" width="1280" height="720" loading="lazy"><i>MM9Revival</i></button>
+      </div>
+      <figcaption>Fountain.</figcaption>
+    </figure>
+    <figure class="pair" data-pair="sewer">
+      <div class="shots">
+        <button type="button" class="b" aria-label="Open the original picture: A dark brick sewer with green water and wall torches"><img src="img/sewer_before.webp" alt="A dark brick sewer with green water and wall torches, original game" width="800" height="600" loading="lazy"><i>Original</i></button>
+        <button type="button" class="a" aria-label="Open the MM9Revival picture: A dark brick sewer with green water and wall torches"><img src="img/sewer_after.webp" data-full="img/sewer_after_full.webp" alt="A dark brick sewer with green water and wall torches, with MM9Revival" width="1280" height="720" loading="lazy"><i>MM9Revival</i></button>
+      </div>
+      <figcaption>Sewer.</figcaption>
+    </figure>
+
+  <h3>Light and Shadow</h3>
+  <ul>
+    <li>Sun shadows from characters, trees, objects and hills. They are weaker at night.</li>
+    <li>Indoor shadows from the lamps, for characters and furniture.</li>
+    <li>Sunlight on outdoor maps that had none.</li>
+    <li>Softer light on characters.</li>
+  </ul>
+    <figure class="pair" data-pair="street">
+      <div class="shots">
+        <button type="button" class="b" aria-label="Open the original picture: A street in Sturmford with trees and a woman in an apron"><img src="img/street_before.webp" alt="A street in Sturmford with trees and a woman in an apron, original game" width="800" height="600" loading="lazy"><i>Original</i></button>
+        <button type="button" class="a" aria-label="Open the MM9Revival picture: A street in Sturmford with trees and a woman in an apron"><img src="img/street_after.webp" data-full="img/street_after_full.webp" alt="A street in Sturmford with trees and a woman in an apron, with MM9Revival" width="1280" height="720" loading="lazy"><i>MM9Revival</i></button>
+      </div>
+      <figcaption>Sturmford.</figcaption>
+    </figure>
+    <figure class="pair" data-pair="tavern">
+      <div class="shots">
+        <button type="button" class="b" aria-label="Open the original picture: Dwarves and townspeople in a tavern with a candle chandelier"><img src="img/tavern_before.webp" alt="Dwarves and townspeople in a tavern with a candle chandelier, original game" width="800" height="600" loading="lazy"><i>Original</i></button>
+        <button type="button" class="a" aria-label="Open the MM9Revival picture: Dwarves and townspeople in a tavern with a candle chandelier"><img src="img/tavern_after.webp" data-full="img/tavern_after_full.webp" alt="Dwarves and townspeople in a tavern with a candle chandelier, with MM9Revival" width="1280" height="720" loading="lazy"><i>MM9Revival</i></button>
+      </div>
+      <figcaption>Tavern in Thjorgard.</figcaption>
+    </figure>
+
+  <h3>Image Quality</h3>
+  <ul>
+    <li>Direct3D 11 renderer at the monitor's resolution.</li>
+    <li>Widescreen, tested at 16:9 and 21:9. The HUD goes to the edges of the screen and menus stay 4:3.</li>
+    <li>Cutscenes filling the width of the screen.</li>
+    <li>Frame rate up to the monitor's refresh rate (tested at 180 Hz).</li>
+    <li>MSAA 2x, 4x or 8x.</li>
+    <li>Filtered or pixelated (point) textures.</li>
+  </ul>
+  <figure class="slide" style="--x:50%">
+    <div>
+      <img src="img/detail_after.webp" alt="Trees and roofs in Sturmford, filtered textures with MSAA 8x" width="1100" height="620" loading="lazy">
+      <img class="top" src="img/detail_before.webp" alt="The same trees and roofs, point-sampled textures without MSAA" width="1100" height="620" loading="lazy">
+      <i>Point, no MSAA</i><i class="r">Filtered, MSAA 8x</i>
+      <input type="range" min="0" max="100" value="50" aria-label="Move between the two pictures">
+    </div>
+    <figcaption>Texture filtering and MSAA compared, both with the mod.</figcaption>
+  </figure>
+    <figure class="pair" data-pair="inventory">
+      <div class="shots">
+        <button type="button" class="b" aria-label="Open the original picture: The inventory screen of a fighter"><img src="img/inventory_before.webp" alt="The inventory screen of a fighter, original game" width="800" height="600" loading="lazy"><i>Original</i></button>
+        <button type="button" class="a" aria-label="Open the MM9Revival picture: The inventory screen of a fighter"><img src="img/inventory_after.webp" data-full="img/inventory_after_full.webp" alt="The inventory screen of a fighter, with MM9Revival" width="1280" height="720" loading="lazy"><i>MM9Revival</i></button>
+      </div>
+      <figcaption>Menus stay 4:3, with parchment at the sides.</figcaption>
+    </figure>
+</section>
+
+<section id="gameplay">
+  <h2>Gameplay</h2>
+
+  <h3>Map</h3>
+  <ul>
+    <li>Zoom with the mouse wheel, and drag to move. The map opens centered on the party.</li>
+    <li>Fog of war: places you have not visited are hidden. It is saved with each save game.</li>
+    <li>Flags in eight colors, with optional notes. Right click removes a flag.</li>
+  </ul>
+    <figure class="pair" data-pair="map">
+      <div class="shots">
+        <button type="button" class="b" aria-label="Open the original picture: The map of Thjorgard"><img src="img/map_before.webp" alt="The map of Thjorgard, original game" width="800" height="600" loading="lazy"><i>Original</i></button>
+        <button type="button" class="a" aria-label="Open the MM9Revival picture: The map of Thjorgard"><img src="img/map_after.webp" data-full="img/map_after_full.webp" alt="The map of Thjorgard, with MM9Revival" width="1280" height="720" loading="lazy"><i>MM9Revival</i></button>
+      </div>
+      <figcaption>The original shows the whole map from the start.</figcaption>
+    </figure>
+
+  <h3>Loot Screen</h3>
+  <ul>
+    <li>Right click an item to identify it, repair it or read its description.</li>
+    <li>Unidentified items shown in green, like in the inventory. The original shows only the generic name.</li>
+  </ul>
+    <figure class="pair" data-pair="loot">
+      <div class="shots">
+        <button type="button" class="b" aria-label="Open the original picture: A chest open beside the inventory"><img src="img/loot_before.webp" alt="A chest open beside the inventory, original game" width="800" height="600" loading="lazy"><i>Original</i></button>
+        <button type="button" class="a" aria-label="Open the MM9Revival picture: A chest open beside the inventory"><img src="img/loot_after.webp" data-full="img/loot_after_full.webp" alt="A chest open beside the inventory, with MM9Revival" width="1280" height="720" loading="lazy"><i>MM9Revival</i></button>
+      </div>
+      <figcaption>Unidentified book in a chest.</figcaption>
+    </figure>
+
+  <h3>Saved Games</h3>
+  <ul>
+    <li>No limit of ten saves. The list scrolls with the mouse wheel.</li>
+    <li>Date and time of each save, with the newest first.</li>
+  </ul>
+    <figure class="pair" data-pair="saves">
+      <div class="shots">
+        <button type="button" class="b" aria-label="Open the original picture: The load game screen"><img src="img/saves_before.webp" alt="The load game screen, original game" width="800" height="600" loading="lazy"><i>Original</i></button>
+        <button type="button" class="a" aria-label="Open the MM9Revival picture: The load game screen"><img src="img/saves_after.webp" data-full="img/saves_after_full.webp" alt="The load game screen, with MM9Revival" width="1280" height="720" loading="lazy"><i>MM9Revival</i></button>
+      </div>
+      <figcaption>The original has ten slots.</figcaption>
+    </figure>
+
+  <h3>Mouse and Intro</h3>
+  <ul>
+    <li>Slower mouse look by default (the original is about four times faster). A speed set in the options is kept.</li>
+    <li>Option to skip the intro movies.</li>
+  </ul>
+</section>
+
+<section id="fixes">
+  <h2>Original Bugs Fixed</h2>
+  <ul>
+    <li>Crash at startup with some USB devices plugged in (it happened with a Logitech G533 headset dongle). Those devices are skipped.</li>
+    <li>Crash when talking to some NPCs.</li>
+    <li>Walls and rooms disappearing when you stand in a doorway.</li>
+    <li>Game running too fast above 100 fps.</li>
+    <li>Jerky mouse look above 60 fps.</li>
+    <li>Dead monsters standing up and making their death sound again after loading a save.</li>
+    <li>Torchlight giving no light. It now lights the area around the party.</li>
+    <li>Characters and objects in dark places lit by lamps on the other side of a wall.</li>
+  </ul>
+    <figure class="pair" data-pair="torchlight">
+      <div class="shots">
+        <button type="button" class="b" aria-label="Open the original picture: A stone corridor in the Chasm of the Dead"><img src="img/torchlight_before.webp" alt="A stone corridor in the Chasm of the Dead, original game" width="800" height="600" loading="lazy"><i>Original</i></button>
+        <button type="button" class="a" aria-label="Open the MM9Revival picture: A stone corridor in the Chasm of the Dead"><img src="img/torchlight_after.webp" data-full="img/torchlight_after_full.webp" alt="A stone corridor in the Chasm of the Dead, with MM9Revival" width="1280" height="720" loading="lazy"><i>MM9Revival</i></button>
+      </div>
+      <figcaption>Torchlight at the lowest rank, Chasm of the Dead. The original spell gives no light.</figcaption>
+    </figure>
+</section>
+
+<section id="launcher">
+  <h2>Launcher</h2>
+  <p>The launcher has the main options. The others are in <code>mm9revival\mm9revival.ini</code>, with comments.</p>
+  <div class="tabs" role="tablist" aria-label="Launcher pages">
+    <button type="button" role="tab" aria-selected="true">Graphics</button>
+    <button type="button" role="tab" aria-selected="false">Effects</button>
+    <button type="button" role="tab" aria-selected="false">Gameplay</button>
+  </div>
+  <div class="launcher">
+    <img src="img/launcher_graphics.webp" alt="Launcher, Graphics: display mode, aspect ratio, anti-aliasing, frame rate limit, V-Sync, field of view, filtering, HUD layout and menu side art" width="800" height="600">
+    <img src="img/launcher_effects.webp" alt="Launcher, Effects: shadows, lighting and water" width="800" height="600" hidden>
+    <img src="img/launcher_gameplay.webp" alt="Launcher, Gameplay: skip intro, map zoom, map fog of war, identify on loot and center cursor" width="800" height="600" hidden>
+  </div>
+</section>
+
+<section id="install">
+  <h2>Install</h2>
+  <p>Made for the English GOG version with the <a href="https://telp.org/mm9/patches/ptchintro.html">TELP</a> 1.3 patch, on Windows 10 or 11. Other versions were not tested.</p>
+  <ol>
+    <li>Download <code>MM9Revival-1.0.0.zip</code> from the <a href="https://github.com/Fabiano-Gelain/MM9Revival/releases/latest">releases page</a>.</li>
+    <li>Extract it into the game folder (where <code>lithtech.exe</code> is).</li>
+    <li>Run <code>MM9Revival.exe</code>.</li>
+  </ol>
+  <p><b>Update:</b> extract the new zip over the old one and run the launcher once. Settings are kept.</p>
+  <p><b>Uninstall:</b> run <code>mm9revival\Uninstall.exe</code>. Saves past the original limit of ten go to <code>SaveGames\MM9Revival</code>, because they crash the original game. They come back if you install the mod again.</p>
+  <p><b>If the game crashes,</b> there will be a zip in <code>mm9revival\crash_reports</code>. Open an <a href="https://github.com/Fabiano-Gelain/MM9Revival/issues">issue</a>, attach it and say what you were doing. The zip has part of the game's memory, the log and the settings, and may show your Windows user name. Nothing is sent by itself.</p>
+</section>
+
+<section id="credits">
+  <h2>Credits</h2>
+  <p>Might and Magic IX was made by New World Computing and published by 3DO. Thanks to the <a href="https://telp.org/mm9/patches/ptchintro.html">TELP</a> team for the 1.3 patch. The mod uses <a href="https://github.com/TsudaKageyu/minhook">MinHook</a> by Tsuda Kageyu. Other projects I looked at are in <a href="https://github.com/Fabiano-Gelain/MM9Revival/blob/master/docs/research/sources.md">sources.md</a>.</p>
+  <p>My code is under the <a href="https://github.com/Fabiano-Gelain/MM9Revival/blob/master/LICENSE">MIT license</a>. The game and its art belong to their owners. Unofficial fan project.</p>
+</section>
+
+</main>
+
+<footer><a href="https://github.com/Fabiano-Gelain/MM9Revival">github.com/Fabiano-Gelain/MM9Revival</a><span id="version">v1.0.0</span></footer>
+</div>
+
+<dialog id="viewer" aria-label="Picture">
+  <img alt="">
+  <div><button type="button" data-side="b">Original</button><button type="button" data-side="a">MM9Revival</button><button type="button" data-side="">Close</button></div>
+</dialog>
+
+<script src="site.js"></script>
+</body>
+</html>

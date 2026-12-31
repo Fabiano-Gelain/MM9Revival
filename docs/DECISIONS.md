@@ -1,0 +1,600 @@
+# Decisions
+
+Format: `- D<n> (date) decision. Why. [supersedes D<m>]`
+
+- D1 (2026-12-03) Goal, part 1: a new renderer with proper widescreen: party portraits at the screen edges and still clickable, menus centered with art filling the extra space, everything working as before.
+- D2 (2026-12-03) Goal, part 2: first get the game to start, then filtered or point textures, MSAA and widescreen; after that shadows, dynamic lighting, water reflection and ambient occlusion.
+- D3 (2026-12-03) The game is Might and Magic IX (Writ of Fate), GOG edition.
+- D4 (2026-12-03) Order: (1) the game starts, (2) texture filter vs point sample option, MSAA, widescreen, (3) effects in this priority: shadows, dynamic lighting, water reflection, ambient occlusion. Why: D1-D2.
+- D6 (2026-12-03) Widescreen HUD: party portraits split to the left and right screen edges, staying interactive; any central HUD element stays centered; menus centered with side art (new art or art already in the game's menus, chosen after research).
+- D7 (2026-12-03) Look: retro HD by default (pixelated textures and 2D at high resolution) with modern effects applied lightly; effects may change the original look but each one can be turned off.
+- D8 (2026-12-03) Graphics API chosen after the rendering research (F0), whichever fits best.
+- D9 (2026-12-03) Open-source project for other players: no game data in the repo, works on the GOG copy with TELP 1.3, needs a release package and a GitHub Pages site.
+- D10 (2026-12-03) Target hardware for testing: Ryzen 5 5600X, RTX 4060 Ti 8 GB, 32 GB RAM.
+- D11 (2026-12-03) Code prefix `mm9r`. Why: short and unique.
+- D12 (2026-12-03) Roadmap approved: F0 research (crash/input, renderer, HUD/camera, loop/audio/formats, summary), F1 foundation, F2 startup fix, F3 new renderer, F4 widescreen, F5 effects, F6 launcher/package, F7 release 1.0.
+- D13 (2026-12-03) Supported edition for 1.0: GOG English with TELP 1.3 only; other editions later.
+- D14 (2026-12-03) Fan widescreen/FOV and UI/HUD fixes are study references only, never bundled.
+- D15 (2026-12-03) No early public release with only the crash fix; first release when the rest is stable enough.
+- D16 (2026-12-04) Graphics API for the new renderer: Direct3D 11 (32-bit, feature level 11_0). Why: D8 delegates it; MSAA, compute for AO (XeGTAO/HBAO+ D3D11), RenderDoc/PIX, broad 32-bit driver support; D3D9 has no compute, Vulkan costs more for no gain (`rendering.md`).
+- D17 (2026-12-04) Added: no delay when the main menu opens (save/load) and faster loading. Why: the menu pause was noticeable during F0.3; placed after F2 stability as F2.2, evidence in `docs/research/performance.md`.
+- D18 (2026-12-04) Priority: the dongle startup crash and loading first. Order: F1 foundation, F2.1 dongle crash, F2.2 load/menu stalls, then research F0.4-F0.6 and the renderer; passthrough switch moves to F3. [supersedes D12 order]
+- D19 (2026-12-04) Entry point: our `dinput.dll` proxy in the game root (lithtech.exe imports DINPUT.dll, not a KnownDLL, none in the game folder); forwards the 7 exports to SysWOW64 dinput.dll. Why: runs before 0x430701 with no shortcut change.
+- D20 (2026-12-04) Only `dinput.dll` in the game root; INI, logs and dumps in the `mm9revival\` subfolder. Why: keeps the game folder clean.
+- D21 (2026-12-04) Test profile switch `[Debug] TestProfile=1` in `mm9revival\mm9revival.ini`; snapshot hotkey Ctrl+Shift+F11.
+- D22 (2026-12-04) Located screenshots, frame-time stats and input record/replay move to F3 (they need the present hook of the new renderer).
+- D23 (2026-12-04) The HID guard is on by default with an INI switch `[Fixes] HidGuard=0` for stock A/B; it lives in the generic core (`core/hid_guard`), installed on the first DirectInput entry call (outside DllMain).
+- D24 (2026-12-04) F2.1 closes with a short in-game check (start with the dongle, menu, new game, a few minutes); the 30-minute session from the goals table moves to F2.3.
+- D25 (2026-12-04) Stall meter: light part always on (frames >= 100 ms and load times), detail (each OptimizeSurface call, file reads) only in the test profile.
+- D26 (2026-12-04) F2.2a session: start, load a save, open/close the main menu 3 times, load the save again from the menu, quit.
+- D27 (2026-12-04) F2.2b (fix load/menu stalls) dropped: the menu opens in ~0.12 s with no visible delay and a save loads in ~4 s, acceptable; the stall meter stays on to catch regressions. Why: F2.2a measurements.
+- D28 (2026-12-04) Mark key meter (`mark_key`, light, `[Debug] MarkKey`, default Ctrl+Shift+F10): press it when something looks wrong; triage lists each mark with the stalls within 3 s. Generic core (`core/mark`, `core::watch_hotkey`).
+- D29 (2026-12-04) F2.3 session: load a save, town + NPC talk, shop/house, combat, rest, map change, save/load, menus, Alt+Tab twice at the end, quit from the menu; full crash dumps (`CrashDump=2`).
+- D30 (2026-12-04) F2.3 closes on an 11-minute clean session instead of 30 minutes; crash meters stay always on and later long sessions (F3 on) keep watching.
+- D31 (2026-12-04) F0.4: a light `ui2d` meter (2D blit rects per screen, scene FOV) plus one ~10-minute play test opening every menu; the fan FOV fix source is read for study only (D14); camera stays in F0.4 (no F0.4a/b split); no menu priority, all are listed.
+- D32 (2026-12-04) Renderer architecture B: our DDraw7/D3D7 -> D3D11 layer under the original d3d.ren, loaded from dinput.dll, plus RenderStruct slot hooks; GOG wrapper = passthrough and default until scene parity. Why: parity by construction (A rewrites RenderScene first).
+- D33 (2026-12-04) Game speed: cap at 60 fps now (F2.4); above 60 fps later (F3.6), chosen by measuring a lowered step clamp vs 60 fps + interpolation; target VRR, even pacing, no tearing (flip model, F3.2). Why: x1.77 at 179 Hz (`pace`).
+- D34 (2026-12-04) No mouse-delta meter for now: the "spins to the sky" mouse look has not happened again after lowering the in-game sensitivity.
+- D35 (2026-12-04) Widescreen FOV policy and side-art choice are decided after the widescreen projection works (F4), not now.
+- D36 (2026-12-04) Roadmap revised at the end of F0 and approved: F2.4 game speed, F3.1-F3.6 renderer, F4.1-F4.3 widescreen, F5-F7 unchanged. Why: F0 research summary. [supersedes D12, D18 order]
+- D37 (2026-12-04) Above 60 fps: preferred path is real high frame rate by lowering the server step clamp (no interpolation); 60 fps + interpolation only if the measurement in F3.6 shows code that needs >= 10 ms steps. Why: lower input latency, fits VRR. [refines D33]
+- D38 (2026-12-04) Frame cap hooks the engine limiter 0x40e105: modes precise (ours), engine (MaxFPS forced), off; adjustable `[Timing] Limiter`/`MaxFps` (number or auto); a test-profile key cycles modes for one-session comparison.
+- D39 (2026-12-04) Default frame cap: precise 60 (`[Timing] Limiter=precise`, `MaxFps=60`). Why: F2.4 session, precise p99 16.68 ms sd 0.00 vs engine 57.27 fps sd 0.61 ms; play test: speed looks normal.
+- D40 (2026-12-05) F3.2 split: F3.2a COM objects (DDraw7/Surface7/D3D7/Device7/VB7/Clipper), surface memory + formats, minimal D3D11 draw path, fit present, `[Render]` switch; F3.2b window/mouse (GOG mapping replica), focus, flip/VRR, overlay.
+- D41 (2026-12-05) Our renderer's display: borderless window at desktop size by default; exclusive fullscreen as an option.
+- D42 (2026-12-05) FPS/frame-time/mode overlay: key toggle; on in the test profile; off by default in every release.
+- D43 (2026-12-05) Before F3.3 the 3D world in our renderer may look incomplete (fog, lightmaps, stage blending); GOG stays the default until scene parity.
+- D44 (2026-12-05) F3.2b split: F3.2b window, GOG mouse mapping replica, focus/Alt+Tab, exclusive option, play test to the world; F3.2c flip/VRR/no tearing (PresentMon) + overlay.
+- D45 (2026-12-05) Our renderer clips the cursor to the image rect while the game is active and releases it on deactivation, as the GOG wrapper does.
+- D46 (2026-12-05) Exclusive fullscreen uses the monitor's native mode with the game image fitted and centered, as in borderless.
+- D47 (2026-12-05) cshell.dll's own GetCursorPos import stays unpatched (GOG does not patch it); changed only if a measurement shows a fault.
+- D48 (2026-12-05) Our renderer presents with vsync on by default (flip model, never tearing); `[Render] VSync=off` (allow tearing) is an option for VRR displays.
+- D49 (2026-12-05) Overlay: top-left small text, FPS, frame time avg/p99, limiter mode, present mode; key Ctrl+Shift+F7.
+- D50 (2026-12-05) PresentMon runs elevated through a UAC prompt.
+- D51 (2026-12-05) Options Video tab stutter: measured in F3.2c; if the fix is complicated it is dropped.
+- D52 (2026-12-05) F3.3 split: F3.3a automatic A/B harness (same scene in both backends, located shots, diff tool, state coverage meter) and measured list of differences; F3.3b fixes with WARP tests per state combination.
+- D53 (2026-12-05) A/B scenes are reached automatically by our code (runworld or save load), manual save + shot key only as fallback.
+- D54 (2026-12-05) A/B scenes: saves Start, Island 2 and an indoor save (lightmaps).
+- D55 (2026-12-05) Scene parity reference is the GOG wrapper image with a small rounding tolerance; where GOG departs from D3D7 behavior it is recorded and decided case by case.
+- D56 (2026-12-05) F3.3 stays at the game's 800x600 internal resolution; high resolution is F3.4.
+- D57 (2026-12-05) Our renderer keeps D3D7 pixel rules for 3D (half pixel to D3D11 centers on every draw); the GOG wrapper's half-pixel 3D shift is copied only for A/B runs (`[Render] WrapperPixelOffset=1`). Why: A/B proved the shift is the wrapper's.
+- D58 (2026-12-05) The old man's temple (save Start) is the indoor A/B scene; F3.3a closes with Start + Island 2, a third scene is added when one with other effects is found.
+- D59 (2026-12-05) `[Game] SkipIntro=1` (default on in the shipped INI): the start movies are skipped with each movie screen's own skip method until the main menu shows.
+- D60 (2026-12-05) Third A/B scene: save "Fortress" (worlds\VerhoffinRuins, indoor). [refines D58]
+- D61 (2026-12-05) WARP state tests check ours against D3D7 formulas computed in the test (no GOG files needed).
+- D62 (2026-12-05) A seam that is GOG wrapper behavior is recorded and ours keeps the D3D7 rule. [extends D57]
+- D63 (2026-12-05) If the 3 scenes pass, ours becomes the default backend after a short clean play test; `[Render] Backend=gog` stays as fallback. [refines D43]
+- D64 (2026-12-05) F3.3b is split (F3.3c = WARP tests + default backend) only if it grows.
+- D65 (2026-12-05) F3.4 split: F3.4a internal high resolution (scale option, 3D drawn at output resolution, CPU-written 2D kept by a changed-pixel upload, A/B at scale 1 unchanged); F3.4b texture filter options, separate 2D/UI filter, A/B of 3 scenes, play test.
+- D66 (2026-12-05) Default internal resolution = output height (1440p -> 1920x1440, scale 2.4, presented 1:1); integer scale and 800x600 stay options.
+- D67 (2026-12-05) 3D texture filter options point / linear (as the game asks) / smooth (trilinear + 16x anisotropic); default point with mip maps. Why: D7.
+- D68 (2026-12-05) 2D/UI filter at high resolution: point by default, linear as option. Why: D7.
+- D69 (2026-12-05) Two independent filter options, two modes each: 3D `TextureFilter=point|filtered` (point keeps mips; filtered = 16x aniso) and 2D `UiFilter=point|filtered` (bilinear); default point both; test-profile key cycles them. Why: D7. [supersedes D67, D68]
+- D70 (2026-12-05) Lightmaps stay bilinear when 3D is point, `[Render] LightFilter=filtered|point` (default filtered); the lightmap is the 1st (opaque) world pass, so it is identified by its texture/creating code in F3.4c.
+- D71 (2026-12-05) F3.4b closes with point/point as default; lightmap filtering and the auto_load camera defect of save Luz move to F3.4c.
+- D72 (2026-12-05) Translucent 3D effects (alpha blend, Z test on, Z write off: halos, glows, particles) follow `LightFilter` like the lightmaps; revisit if something that should stay sharp gets blurred. Why: A (F3.4c, halo session). [extends D70]
+- D73 (2026-12-05) MSAA: `[Render] MSAA=0|2|4|8`, default 4x (highest supported count at or below the request); test-profile key Ctrl+Shift+F3 cycles off/2x/4x/8x.
+- D74 (2026-12-05) Screen-space 2D (HUD, menus, portraits) stays pixel-identical with MSAA on: 2D quads are snapped to the target pixel grid (u/v adjusted) so their coverage is all or nothing.
+- D75 (2026-12-05) Alpha-tested 3D edges (foliage, grates) are smoothed with MSAA on: color stays as sampled, coverage from bilinear alpha (alpha-to-coverage around the alpha-test edge), always on with MSAA, no own option.
+- D76 (2026-12-05) F3.6 split: F3.6a = step readers, `[Timing] MinStep`, meters, auto_load check; F3.6b = play test, fixes, default. High fps = `MaxFps=auto` (display rate). QPC clock (switchable) only if 1 ms step jitter shows. 60 fps default until F3.6b.
+- D77 (2026-12-05) Debug hotkeys on the numeric keypad alone (NumLock on): Num1-Num9 = overlay, limiter, timing, MSAA, filters, light, pick, shot, mark; Num/ snapshot; Num0 unused; a test checks the game's bindings. Why: Ctrl+Shift+F9 ran the game's quick load (F3.6b).
+- D78 (2026-12-05) Default timing = display rate: `MaxFps=auto`, `MinStep=0.001`, `AnimCarry=1`, `Clock=qpc` (code, config); stock values stay options; no interpolation (D37). Why: F3.6b session, play test: 180 Hz much smoother, same animation/combat timing; x1.000. [closes D76]
+- D79 (2026-12-05) Widescreen FOV: Hor+ keeping the stock vertical 67.5 deg (wobble, Wizard Eye same rule), square pixels; 16:9 ~100, 21:9 ~115 deg; `FovScale` trim. Why: avoids motion sickness; object height as stock, smallest Hor+ FOV. [closes D35 FOV part]
+- D80 (2026-12-05) Aspect and output size auto-detected from the monitor; a choice moves to the F6 launcher.
+- D81 (2026-12-05) F4.1 keeps HUD and menus at stock size, centered as one 4:3 block (black sides in menus until F4.3).
+- D82 (2026-12-05) Default filtering: `TextureFilter=filtered` and `UiFilter=filtered` (3D and 2D); point stays an option, moving to the F6 launcher. Why: in this game filtered looks better than point. [supersedes D69/D71 default]
+- D83 (2026-12-05) 2D filter modes: `UiFilter=point|bilinear|sharp|bicubic|lanczos` (`filtered` = bilinear); bicubic = Catmull-Rom, lanczos = Lanczos-3 (Lanczos-2 if its halo shows in the shots); all alpha-weighted and clamped to the quad's u/v. Why: roadmap F4.1c.
+- D84 (2026-12-05) `FilterKey` (Num5) cycles the five 2D modes only; 3D stays as set (D82).
+- D85 (2026-12-05) The 2D default is picked from an A/B contact sheet and live with the key.
+- D86 (2026-12-05) Default 2D filter `UiFilter=bicubic` (Catmull-Rom); other modes stay options for the F6 launcher. Why: looks best in the F4.1c shot sheets (crisper than bilinear, no halo, no blocks). [closes D85; supersedes D82 2D part]
+- D87 (2026-12-05) No bicubic magnification for 3D textures: 3D stays 16x anisotropic + mips (D82). Why: 3D looks good as it is (F4.1c).
+- D88 (2026-12-05) Widescreen HUD: left group (4 party slots, gold) to the left screen edge, right group (up to 4 NPC portraits, combat light, Wizard Eye/compass) to the right edge; stock layout inside each group. [refines D6]
+- D89 (2026-12-05) A click in the area the left group leaves inside the 4:3 block acts as a world click, like any other world point.
+- D90 (2026-12-05) Edge groups on by default, INI switch back to the stock layout.
+- D91 (2026-12-06) Menu side art: parchment from the game's note-page background on both sides of every full-screen menu, brown rule (74,46,24) 50% multiply touching the 4:3 image, light shadow, darker toward the edge; no wood/hybrid. Why: best of mockups v1-v6 (F4.3). [closes D35 side art]
+- D92 (2026-12-06) Side art only on full-screen menus (800x600 background); NPC dialog, popups and any screen over the world keep the 3D visible at the sides.
+- D93 (2026-12-06) Movies (Bink) always keep black sides.
+- D94 (2026-12-06) Side art on by default, INI switch back to black; rule opacity and shadow strength as INI numbers.
+- D95 (2026-12-06) Character creation in widescreen (faces do not respond to clicks, name caret stays near the start) moves to F4.3b, after the side art: needs a 4:3 vs wide A/B of that screen (auto run from the main menu, new tooling).
+- D96 (2026-12-06) Character creation faces that ignore clicks: fixed even if it is a stock game bug (small, code-proven cause, INI switch back to stock); a large cause leaves keys 1-4 as the workaround. [exception to the out-of-scope game bug fixes]
+- D98 (2026-12-06) F4.3b play test in 16:9 only; 21:9 checked by the automatic run.
+- D99 (2026-12-06) F5.0 researches shadows, dynamic light and water now; ambient occlusion later. [narrows D4 research scope]
+- D100 (2026-12-06) Shadows: soft, matching the game's look; first characters (party NPCs, monsters), later everything; the baked lightmap shadows are too faint to rely on.
+- D101 (2026-12-06) Research whether a shader can tone down characters lit as if by a spotlight (e.g. the old man at the start); evidence first on how model lighting is computed.
+- D102 (2026-12-06) F5.0 automatic runs use saves Island 2 (outdoor, sun, water) and Start (old man, character lighting). [exception to one-save rule: research, two subjects]
+- D103 (2026-12-06) F5 milestones in this order: F5.1 character lighting (engine model-light formula, switch), F5.2 world positions (reprojection test), F5.3 soft character shadows, F5.4 all shadows, F5.5 dynamic light, F5.6 water; AO after (D99).
+- D104 (2026-12-06) Shadows before character lighting: next F5.2 (world positions, base of shadows), then F5.3 soft character shadows; character lighting moves to F5.4. [reorders D103]
+- D105 (2026-12-06) F5.2 adds a world-grid debug view (key, test profile only, off by default) besides the numeric reprojection check.
+- D106 (2026-12-06) `[Timing] ColorCarry=1` default: GetObjectColor/SetObjectColor keep the exact float per object while the byte matches, so color fades work at high fps (treasure bags); 0 = stock; the timing key turns it off with the rest. Why: F5.2b measurements, bags were invisible.
+- D107 (2026-12-06) F5.3 character shadow light: fixed direction from above, slightly tilted (stock-like, indoor and outdoor alike); sun or nearest light later.
+- D108 (2026-12-06) F5.3 shadow strength/softness picked from 3 variants (light, medium, strong) shot in one run at save Start; INI numbers.
+- D109 (2026-12-06) Character shadows on by default after a play test; off = stock image.
+- D110 (2026-12-06) F5.3 receivers are the world only (casters marked in stencil, no shadow on characters); character-on-character shadows go to F5.5.
+- D111 (2026-12-06) Character shadow light tilted ~35 deg (dir 0.6, -1, 0.36), slower fade, smaller penumbra: a soft but defined, clearly visible shadow; the 16 deg faint blob was rejected (looked bad). [refines D107]
+- D112 (2026-12-06) F5.3 is finished before the cutscene widescreen bug (F4.4).
+- D113 (2026-12-06) Character shadow look = variant C: strength 0.75, penumbra 1..3.5 units, growth 0.05, fade 400, light 35 deg; on by default (`[Render] Shadows=1`). Why: best of the variants in run f53_looks3.
+- D114 (2026-12-07) Shadow bugs fixed now (F5.3b, before closing F5.3): casters drawn whole (no CPU side clip, back faces, off-screen models within ShadowCullMargin), screen kept stock by redoing the engine's facing test. Why: runs f53b_clip0/new.
+- D115 (2026-12-07) Shadow map = atlas, one 512-texel tile per character (4096 atlas, 64 nearest), at least 160 units wide: the same sharpness and softness for every character. Why: shadows should be high resolution and uniform; one map over all casters made the density depend on their spread.
+- D116 (2026-12-07) Shadow on world props (trees, tables) kept: they are world receivers. Why: it looks fine.
+- D117 (2026-12-07) F5.3 shadow approach dropped, code removed: casters from the camera's draws change with the camera; a caster-only map lets shadows through counters; new study first (engine ModelShadowProj). Why: the result was plainly wrong in the 18:57 session. [supersedes D110, D114, D115]
+- D118 (2026-12-07) The new shadow work is characters only (NPCs, monsters); trees and props cast later (F5.5).
+- D119 (2026-12-07) Kept from F5.3: render_attach owns the Term slot (on_term), AutoLoadKeys hold, the research and lessons; shadow code discarded, not kept on a branch.
+- D120 (2026-12-07) New F5.3 study covers full dynamic sun lighting as a whole (light-view map with world and casters, sun direction, then lighting); first implementation tested on characters only. Why: the lighting has to be designed as a whole, not effect by effect.
+- D122 (2026-12-07) F5.3 split: F5.3a measure (sun, caster_class, world_geo, sun_objects), F5.3b character shadows on the world from one sun map with world occluders, F5.3c world shadows on characters; full sun in F5.6. Why: follows from the sun_lighting.md study.
+- D123 (2026-12-07) On maps without a baked sun the final sun follows the game clock (rises at 5 h, sets at 17-18 h); maps with a StaticSunLight start from it.
+- D124 (2026-12-07) At night: a weak bluish moon light with soft shadows, colored by the map's NightLightScale.
+- D125 (2026-12-07) F5.3a/b/c automatic runs use save Start only (old man + tavern); an outdoor day/night save comes with F5.6.
+- D127 (2026-12-07) `sun_objects` (engine RenderObjects from a sun camera) runs only by a `[Debug]` key in automatic runs, not in the test profile.
+- D128 (2026-12-07) If `sun_objects` grows, F5.3a splits: F5.3a (sun, caster_class, world_geo) and F5.3a2 (sun_objects).
+- D129 (2026-12-07) F5.3a split as allowed by D128: the client object list (camera-independent) goes with `sun_objects` to F5.3a2 (RenderObjects needs it too); F5.3a closes with sun, world_geo, character fields. Why: the Start hall shows no prop from any turn (run f53a_m3).
+- D130 (2026-12-07) F4.4 (cutscene widescreen) goes before F5.3a2: it blocks playing on and opening new areas. [supersedes D112]
+- D132 (2026-12-07) F5.3a2 `sun_objects`: draws only counted, plus one PNG of the sun view per run; the game frame untouched.
+- D133 (2026-12-07) If the object-list research grows, F5.3a2 splits: F5.3a2 (object list + class rule), F5.3a3 (`sun_objects`).
+- D134 (2026-12-07) F4.4: cutscenes on the wide screen use the full width with black bars only above and below (Hor+ inside the band).
+- D135 (2026-12-07) F4.4 is tested by hand from save "Real Start" (walk, click the book, cutscene, Sturmford); no automatic game run this milestone.
+- D136 (2026-12-07) Order: F2.5 (focus), F3.4d (filter drops during save) and F4.5 (menu hover box), each closed on its own.
+- D137 (2026-12-07) F2.5 measures and fixes in one launch: `[Fixes] FrontAtStart=1` brings the window forward at the first display mode only, logging the foreground owner and the result.
+- D139 (2026-12-07) F2.5 forced foreground removed (FrontAtStart, AttachThreadInput, MarkFullscreenWindow): it made the game minimize when Galaxy held the foreground; the game stays stock at launch. Why: run 3 log (WM_ACTIVATEAPP 0 after the bring -> our minimize rule). [supersedes D137]
+- D140 (2026-12-07) The F6 installer makes a desktop shortcut straight to lithtech.exe (the GOG Galaxy shortcut starts the game behind other windows, F2.5). Why: tested, the direct shortcut works (F2.5).
+- D141 (2026-12-07) F6 launcher: with consent at install it replaces the GOG Galaxy desktop shortcut by its own direct one, keeps the old one in the mod folder, restores it at uninstall, checks at start if Galaxy re-made it. [extends D140]
+- D142 (2026-12-07) Color-keyed and stretched DirectDraw Blts into the scaled render target follow `UiFilter` like whole blits (GPU draw, alpha-weighted 2D filter, key texels dropped); point keeps the CPU copy. Why: F3.4d save frame measured all CPU (point); extends D69.
+- D143 (2026-12-07) F4.5 is measured in manual runs (ours, ours UiFilter=point, gog) with the ShotKey probe (census + pick at the cursor on the next frame); no automatic hover run.
+- D144 (2026-12-07) New bug F4.6 (NPC dialog: the cursor starts on the first party portrait, as in spell targeting) is measured in the same F4.5 runs and fixed after it.
+- D145 (2026-12-07) F4.5 closed without a fix: the faint box around a hovered main-menu item is the game's own highlight art (same edge in gog and ours). Why: hover diff (F4.5).
+- D146 (2026-12-07) `[Fixes] CenterCursor=1` (default): the game's SetCursorPos is kept as asked (screen center), cursor at the center after mouse look (dialogs, spells); 0 = the GOG wrapper's divided point (first portrait). Why: the center is the game's own intended behavior (F4.6).
+- D147 (2026-12-07) Side art rule: solid (SideRuleAlpha default 1.0) and half as wide (0.835 logical px), less eye-catching than the 50% rule. Why: the old rule drew too much attention. [changes D91]
+- D148 (2026-12-07) New bug F4.7 (cursor cut at the right edge of the 4:3 canvas in wide): the cursor's own clip rect is widened by the side width while it draws. Why: screenshot + decompile 0x1008dd40.
+- D149 (2026-12-07) Side art rule color lighter: light brown (93,77,58), multiply 0.80/0.66/0.50, solid and thin (D147). Why: a more discreet color. [changes D91]
+- D150 (2026-12-07) hud_edges checks the remembered HUD object's pages (VirtualQuery) before reading it, so a freed HUD is told without a logged access violation; SEH kept as a backstop. Why: an explicit check is cleaner than catching the fault (found after F4.7).
+- D151 (2026-12-07) F5.3a2 split as allowed by D133: F5.3a2 closes with the object list and the character rule (nodes >= 20 and animations >= 8); `sun_objects` goes to F5.3a3 (needs a new hook after RenderCamera and an offscreen draw path in ddraw11).
+- D152 (2026-12-07) F5.3a3 sun camera: our own engine camera object (ILTClient CreateObject, type 5), not the game camera borrowed and restored.
+- D153 (2026-12-07) Sun map (offscreen target of `sun_objects`) 1024x1024.
+- D154 (2026-12-07) If F5.3a3 grows, it splits: F5.3a3 (hook after RenderCamera, own camera, draws counted) and F5.3a4 (offscreen target in ddraw11 + PNG).
+- D156 (2026-12-07) F5.3b shadow map ignores world geometry above the tallest listed character (plus a margin): roofs and ceilings do not block the sun, counters and tables do; real indoor lights and shadows come later.
+- D157 (2026-12-07) F5.3b shadow direction = the engine sun as loaded (no minimum tilt); at night a weak moon glow (D124) instead of the sun.
+- D158 (2026-12-07) F5.3b splits: F5.3b1 (two-layer sun map: world depth + character depth, PNG, coherence check) and F5.3b2 (darkening on world pixels, soft filter, `[Render]` switch).
+- D160 (2026-12-07) F5.3b automatic runs use save "Teste Sol" (outdoors) instead of Start: the old man is inside the temple (engine sun visibility 0). [supersedes D125 for F5.3b]
+- D161 (2026-12-07) F5.3b2 receivers = the world lightmap pass only (lightmap light darkened, color texture multiplied over it as before); objects without lightmaps (terrain objects, ocean) later (F5.5).
+- D162 (2026-12-07) Character shadow strength 60% by day, 20% at night, blended at 5 h and 17 h like the game's light scale; both in the INI.
+- D163 (2026-12-07) A receiver that is not the world surface nearest the sun (under a counter, inside a building's baked shadow) gets no character shadow.
+- D164 (2026-12-07) F5.3b2 may split into F5.3b2 (shadow, switch, A/B) and F5.3b3 (flags-0 decision, night, play test); `[Render] Shadows=1` by default after a clean A/B.
+- D165 (2026-12-07) F5.3b2 split as allowed by D164: F5.3b2 = shadow on the lightmap pass, `[Render]` keys, in-memory test, Teste Sol A/B; F5.3b3 = flags-0 census decision, night check, play test (tavern + Teste Sol, PresentMon). Why: D164.
+- D166 (2026-12-08) Stable sun light: sun camera far away, fixed width, centered on the player and snapped to the map grid, not on the listed characters' center; exact parallel reprojection only if not good enough. Why: shadows change while walking.
+- D167 (2026-12-08) Full detail now: characters and objects drawn at full detail and without the per-model draw-distance cut, in the game view and in the sun pass, `[Render] FullDetail=1` by default, PresentMon A/B. [widens F5.3b2]
+- D169 (2026-12-08) Character shadows change method: one small tight map per nearby character (up to 16, atlas), far light, each map snapped; milestone F5.3b4, checked with the shadow-only view and a 360-degree turn first.
+- D170 (2026-12-08) Shadow lookup moves out of the main pixel shader into its own receiver shader, and the pipelines are compiled at load (warm-up) so no driver compile stalls in play; done before D169.
+- D171 (2026-12-08) Until D169 passes, `[Render] Shadows=0` by default (supersedes D164's default on); FullDetail stays on.
+- D172 (2026-12-08) `[Render] Shadows=1` by default again (supersedes D171): per-character tiles passed the play test (almost perfect, light trembling left for F5.3b3).
+- D173 (2026-12-08) Floors without a lightmap (one-pass object renderer, d3d.ren+261ac, e.g. the BOOTCAMP pasture) become shadow receivers now, in a small milestone F5.3b5 before F5.3b3 (takes this part out of F5.5, D161).
+- D175 (2026-12-08) Floors without a lightmap get the same shadow strength as lightmapped floors (ShadowStrength / ShadowNight, D162); no new key.
+- D176 (2026-12-08) Every opaque, Z-written draw made inside the deferred object flush (d3d.ren 0x10026500 -> 0x100241f4) is a shadow receiver, whatever surface it is (pasture, ocean, terrain objects); split later only if something looks wrong.
+- D177 (2026-12-08) Characters indoors keep the sun shadow (roofs do not block it, D156) until indoor lights are rebuilt; no indoor switch now. Why: good enough until the indoor lights are rebuilt. [keeps D156]
+- D178 (2026-12-08) Night shadow strength equals the day's: ShadowNight default 60 (was 20, D162); the key stays. Why: night shadows were barely visible in the F5.3b5 session. [changes D162]
+- D179 (2026-12-08) F5.3b3 world layer: polygon flags the game draws (measured by matching lightmap-pass draws to world polygons) go into the sun map; flags it never draws stay out.
+- D180 (2026-12-08) Light trembling (F5.3b4 session): measured in F5.3b3 and fixed only if the cause is simple; otherwise its own milestone.
+- D182 (2026-12-08) If F5.3b3 grows, it splits: F5.3b3a (flags census + decision + trembling measured) and F5.3b3b (trembling fix + play test).
+- D183 (2026-12-08) Character receivers use the whole world in the sun map (roofs included, no D156 cut); floors keep the cut. [narrows D156 to floor receivers]
+- D184 (2026-12-08) With `[Render] Shadows=1` our soft per-pixel world shadow replaces the engine's whole-model sun visibility on characters; Shadows=0 = stock.
+- D185 (2026-12-08) Character-on-character shadows stay in F5.5.
+- D187 (2026-12-08) If F5.3c grows, it splits: F5.3c1 (engine sun visibility, uncut world layer, model vertex format measured; blend decided) and F5.3c2 (implementation, A/B, play test).
+- D188 (2026-12-08) Characters without a shadow tile (beyond the 16 nearest or out of range) keep the engine's whole-model sun visibility.
+- D189 (2026-12-08) The engine's model shadow texture path (0x10031d30) stays untouched in F5.3c2.
+- D190 (2026-12-08) Character lighting runs the engine vertex light twice (visibility 0 and 1) first; optimized only if the Teste Sol median frame grows more than 0.5 ms.
+- D191 (2026-12-08) F5.3c2 splits into c2a (implementation + automatic checks) and c2b (play test) only if it grows.
+- D192 (2026-12-08) F5.4 softening = soft clip (knee) + Jupiter light attenuation 1 / (1 + 19 d^2 / r^2), each tunable in the INI.
+- D193 (2026-12-08) F5.4 applies to every model (characters and props).
+- D194 (2026-12-08) F5.4 on by default (`[Render] CharLight=1`), INI switch plus an in-game key for A/B.
+- D195 (2026-12-08) F5.4 may split: F5.4a (bit-exact replica of 0x1003d724, saturation meter, replay test) and F5.4b (soft formula, A/B, play test).
+- D197 (2026-12-08) Sun world light replaces the baked one: F5.6a research, F5.6b maps without a baked sun (30), F5.6c the 15 with one, F5.6d point/indoor lights per pixel; water F5.7. [splits F5.6]
+- D199 (2026-12-08) F5.4 tuning stops here: the skin textures are painted already lit; defaults stay CharLight=1, knee 192, falloff 19, room and lights 100% (near stock); F8 compares. Why: the painted skins leave little to gain.
+- D200 (2026-12-08) The doorway bug (walls missing from one spot, stock engine, camera.md) gets its own milestone F5.8 after F5.7: research the engine visibility, then a hook. Why: the GOG renderer shows it too, so it is a fix, not a regression.
+- D201 (2026-12-08) F5.5 stays one milestone (no a/b/c split): character on character, props cast, props receive, play test.
+- D202 (2026-12-08) Characters may shadow themselves (own tile tested) if the shadow-only view shows it clean; otherwise a character ignores its own tile.
+- D203 (2026-12-08) Props cast through one cached static-prop layer around the player (2048 texels), redrawn only when the player moves far enough or the sun changes; not one tile per prop.
+- D204 (2026-12-08) Props cast within the same range as characters (SunTileDistance, 4000).
+- D205 (2026-12-08) Own switch `[Render] PropShadows`, on by default after a clean A/B.
+- D208 (2026-12-09) Model pixels in shade (characters and props) take the darker of the engine sun share and the ground factor (1 - strength); `[Render] ModelShade` (1), key F6. Why: props in tree shade stayed lit; share meter: tree 8%, bench 14%.
+- D209 (2026-12-09) Sun passes start 2 scenes after a world load (was 120, a probe-era wait with no recorded reason). Why: shadows popping in 2 s after the load looked bad; runs f55_delay2_* show the map 15 ms after the load, no fault.
+- D211 (2026-12-09) Receiver vertices always carry a share (at least 1) and the ground factor (D208) applies only to marked pixels. Why: flicker on tree crowns (the engine batches translucent polygons of several models per draw, split differently each frame).
+- D212 (2026-12-09) EmulateHeap turned off from inside: its 4 allocation-side hooks jump to the real functions (byte-checked), our new/delete on ntdll, d3d11/d3dcompiler delay-loaded; `[Fixes] EmulateHeapOff` (1). Why: needs no relaunch and no system change.
+- D213 (2026-12-09) Bind cache: prepare skips context calls that set what is already bound in the epoch; shadow layers stay bound (dropped before passes writing them); camera cached; `[Debug] BindCache` (1). Why: our draw path was most of the heavy frames' CPU.
+- D214 (2026-12-09) A model whose engine sun visibility is 0 keeps the engine light and gets no share (no world shadow, no model shade). Why: stock shows no sun there; indoor tables flickered dark.
+- D215 (2026-12-09) F5.5b stops when the Vacas heavy-spot frame is <= 5.6 ms (GOG) with shadows on; goes further only where cheap.
+- D216 (2026-12-09) F5.5b optimizations keep shots identical to the build before, or a near-zero diff explained per pixel group.
+- D217 (2026-12-09) Sun tiles of characters that did not move or change pose may be reused across frames if shots stay identical.
+- D219 (2026-12-09) EmulateHeap allocation side by caller: game modules keep the emulated heaps (stock), Windows/driver/our calls go real; `[Fixes] EmulateHeapOff` 1. Why: NPC talk crash in cshell HeapFree under D212; freezes were d3d11 on the shim lock. [narrows D212]
+- D220 (2026-12-10) F5.5b A/B switches stay as `[Debug]` keys (BindCache, IaCache, TrackSkip, SeenFirst, SunRegions), default on. Why: each cut must stay checkable; they cost nothing when on.
+- D221 (2026-12-10) Character sun-tile radius (`[Debug] SunViewRadius`) default 3000 (was 1500): far cows and goats get shadows; Vacas +0.3 ms, 15 of 16 tiles. Why: far objects visibly lost their shadows; radius test 1500/3000/4000. Far characters beyond it: F5.6e.
+- D222 (2026-12-11) Clipped model vertices take the sun share interpolated from the clipper's input polygon (wrapper on d3d.ren 0x100381c0); no wrapper = shadows on characters off; `[Debug] ClipShare` (1). Why: the engine never writes their specular RGB (church altar wedge, F5.5c).
+- D223 (2026-12-12) F5.6a split: F5.6a (lightmap format, load path, byte-exact proof, ambient floor, light inventory) closes now; F5.6f takes the bake model and the subtract / re-bake / per-pixel proposal. Why: the milestone got too long.
+- D224 (2026-12-12) F5.6f reads world geometry straight from the world files (all 45 maps, no game runs) and validates the reader against world_lm dumps of the existing saves (Vacas, Teste Sol, others), with automatic runs.
+- D225 (2026-12-12) F5.6f is one milestone (reader, check, bake model, proposal); world_lm dumps from every save in one automatic run; model good enough when median error <= 1 step (5-bit) on unblocked lit texels.
+- D226 (2026-12-12) Proposal, pending the play test: sun maps keep file texels the sun never reached and take model lights-only texels (wbake) + dynamic sun where it did; no subtraction (91% clipped), no all-per-pixel bake. Why: F5.6f measures.
+- D227 (2026-12-12) F5.6b splits: F5.6b1 (measure light-scale path and receivers, sun by clock written into the engine sun, shadows follow it) and F5.6b2 (per-pixel sun on world surfaces, ambient balance, moon).
+- D228 (2026-12-12) Sun path on maps without a baked sun: rises at +X, sets at -X, tilted, at most ~65 deg high at noon (never overhead).
+- D229 (2026-12-12) Sun direction moves in 1 deg steps (~4 game minutes) with a smooth blend between steps, so the prop shadow layer is not redrawn every frame.
+- D230 (2026-12-12) With the dynamic sun on, the baked light of those maps drops to ~60% by day and the sun adds the rest; factor in the INI, tuned in the session.
+- D231 (2026-12-12) F5.6b automatic runs use save Island 2 only.
+- D232 (2026-12-12) F5.9 closes without a fix: the Sewer repeating sound is stock (idle flyingicky FLAP.WAV heard through the floor); sound occlusion goes to a later milestone. Why: not worth it now.
+- D234 (2026-12-12) If stock ignores the day/night light scale, our renderer applies it (night darker and bluish as each map sets), with a switch, in F5.6b2 with the ambient balance (D230).
+- D235 (2026-12-12) At night our engine sun color is 0 (characters keep only the ambient) until the moon (D124, F5.6b2).
+- D236 (2026-12-13) F5.6b1 measurements from now on use save Island (ISLEOFASHES, more on screen); Vacas is out (BOOTCAMP has a baked sun, our sun is off there). Why: more on screen for the F5.6b1 flicker. [replaces D231 for F5.6b1]
+- D237 (2026-12-13) The clock sun moves in 0.25-degree steps (was 1, D229), still blended over 1 s; INI [Render] SunStep100. Why: prop shadow layer jumped at each 1-degree step at low sun.  [changes D229]
+- D238 (2026-12-13) The clock sun written to the engine is never lower than 20 deg (heading kept; color still fades by the game blend); INI [Render] SunLow. Why: shadows at 5 am were weak and broken, with streaks from the 4-deg sun (session 2). [refines D228]
+- D239 (2026-12-13) On maps where our clock sun is the only sun, world-on-world sun blocking (pier stairs, hills) and faces turned away from the sun become shade in F5.6b2 with the per-pixel sun, not in F5.6b1. Why: it belongs with the per-pixel sun (seen on the pier stairs, session 4).
+- D240 (2026-12-13) The moon (D124) moves out of F5.6b2 into its own milestone F5.6b2b, right after.
+- D241 (2026-12-13) The daytime ambient factor (D230) applies to the characters' engine ambient too, so they match the floor.
+- D242 (2026-12-13) Baked light + per-pixel sun clips at white (as the engine clips model light at 255); no tone curve.
+- D243 (2026-12-13) World blocking reaches only as far as the static layer's far cascade (half 4096); farther hills cast in F5.6e (shadow LOD).
+- D244 (2026-12-13) World sun normals are smoothed per vertex (neighbor triangles of the previous frame, crease angle kept for hard edges) instead of flat per triangle. Why: after the F5.6b2 facet shots.
+- D245 (2026-12-13) F5.6b2 closes without hill shadows; new milestone F5.6b2c (terrain as sun blocker: find which flags-0000 world polygons are terrain vs hulls, put the terrain in the world layer) comes before the moon (F5.6b2b).
+- D246 (2026-12-13) Keep day ambient 60% and sun strength 60% for now; tune again after F5.6b2c.
+- D247 (2026-12-13) F5.6b2c terrain rule: polygons of world models with info flag 0x8 (terrain) join the world layer on every map; object models named like terrain (Island Terrain3, 0x2) stay out; `[Debug] WorldTerrain=0` turns it off for A/B. Why: the flag is the only rule that holds on every map.
+- D248 (2026-12-13) World pixels facing away from the sun by their flat normal get no sun light (shade), whatever the smooth normal (D244) says. Why: faces that should be in shade were lit; Island noon 535 of 954 back-facing terrain triangles lit by smooth normals.
+- D249 (2026-12-13) World sun normals are built once per world from the world geometry; a screen vertex off the world's vertices takes the barycentric normal of its world triangle; replaces the screen grid of D244. Why: F5.6b2d measurement. [changes D244]
+- D250 (2026-12-13) Clipped-vertex copy 0x10038130 wrapped: copies of a shaded clipper output name their draw bytes (clipped-only draws keep the character shader); `ClipShareBytes=0` for A/B. Why: trunk and upper crown flickered; F5.6b2f 9-11 of 29 frames -> 0.
+- D251 (2026-12-13) Moon path = the sun's clock arc shifted 12 h (high at midnight), min 20 deg like the sun; color = the map's NightLightScale tint, strength ~25% of the sun, INI `MoonStrength`.
+- D252 (2026-12-13) Moon shadows use the same filter as the sun's (no wider blur for now). Why: a wider blur would look too flat. [changes D124 soft shadows]
+- D253 (2026-12-13) Keep a night darkening close to stock that does not hurt gameplay, but it must darken every object and character with the rest (stock leaves some undarkened).
+- D254 (2026-12-13) Moon on clock-sun maps only in F5.6b2b; the other outdoor maps get it with F5.6c.
+- D255 (2026-12-13) New milestone F5.6b2g: draw a sun and a moon in the sky (stock has none), placed on the light's direction; look from the series lore, none canon found yet.
+- D256 (2026-12-13) The moon comes in only after the sun is fully down: weight 0 -> 1 during 18 h, 1 from 19 to 3 h, 1 -> 0 during 4 h (the sun fades during 17 and 5 h), so the light never has two directions. Why: one engine sun, no jump in shadow direction.
+- D257 (2026-12-13) Moon balance relative to the stock night tint (which then colors it with NightLightScale): neutral color, MoonStrength 70% of the sun, MoonAmbient 70% on world surfaces, models keep full ambient. Why: 25%/85% gave ~10% moon shade (flat, D252). [changes D251]
+- D258 (2026-12-13) Under the moon the models' ground factor uses `[Render] ShadowMoon` (30%) instead of ShadowNight (60%), like the floor's moon shade (ambient 70% of lit). Why: Copa 0:00 tree shade 9.4 -> 3.2 with 60% (props get no moon share from the engine, only the ground factor).
+- D259 (2026-12-13) F5.6b2h (objects the stock night tint leaves undarkened) cancelled: no such objects; D253's "stock leaves some undarkened" was a mistake. [changes D253]
+- D260 (2026-12-13) Sun and moon in the sky are sprites in the game's own art style (texture size, palette, dithering), not shader discs; mockups on stock sky shots first, then code. Why: shader discs would look out of place, the moon above all.
+- D261 (2026-12-13) The moon is always full (no phases).
+- D262 (2026-12-13) Dawn and dusk tint the sky (atmosphere color) so the day/night change is not abrupt; the sun sprite warms with it.
+- D263 (2026-12-13) The sun and moon sprites follow the true clock arc down to the horizon; only the shadow light keeps the 20-degree minimum (D238). [changes D255 "on the light's direction"]
+- D264 (2026-12-13) Sky sprites on clock-sun maps only for now; baked-sun maps with F5.6c; INI `[Render] SkyDiscs=1` (default on), no key.
+- D265 (2026-12-13) Weather (rain, snow, overcast, fog) is researched in F5.6b2g: sun and moon must not show where the weather hides the sky.
+- D266 (2026-12-13) Sky sprite sizes as in the mockup (sun ~72 px, moon ~60 px at 800x600) and the dusk sky band as shown (mock B); sun and moon hidden entirely in bad weather (snow, rain, sky fog).
+- D267 (2026-12-13) The moon texture must look better than the first mockup; look for a moon in the Might and Magic / Heroes series as a style reference first.
+- D268 (2026-12-13) Moon look = mockup H: the game's own unused moon glow (DARKP_RIGHT, read from TEXTURES.REZ at run time) as the halo, a painted full disc on top.
+- D269 (2026-12-13) The sun glare painted into used skies (SNOWMTNS_W, ISLANDS_W) is dimmed where our sun is far from it, only in that region of the sky.
+- D270 (2026-12-13) A real-time sky (gradient by hour, clouds, stars, weather; painted horizon kept) is deferred until all outdoor lighting is complete and working; F5.6b2g keeps the stock sky with sprites. Why: the lighting comes first.
+- D271 (2026-12-13) Dynamic sun archived: the clock sun, moon and sky sprites stay in code and docs, off by default (`[Render] SunClock=0`); F5.6b2g2, F5.6c and the real-time sky move to Archived in the roadmap. Why: kept in case it is worth picking up again.
+- D272 (2026-12-13) Maps with a baked sun keep shadows on the StaticSunLight direction (as now); the 30 maps without one get a fixed sun per map, pointed at the sun glare painted in its sky, else a late-afternoon angle (~45 deg).
+- D273 (2026-12-13) Per-pixel world sun (terrain and buildings shade, D241-D249) stays on with the fixed sun on maps without a baked sun.
+- D274 (2026-12-13) Point and indoor lights per pixel (F5.6d) stay planned but come last among the effects.
+- D275 (2026-12-13) At night shadows stay (things must not look like floating), a little weaker than by day; no moon light. [changes D251-D258 while archived]
+- D276 (2026-12-13) Fixed sun at night: same direction and light as by day (the stock night tint darkens), shadow strength 75% of day; the change follows the stock dawn/dusk blend (5 h, 17 h).
+- D277 (2026-12-13) Maps whose sky has no painted sun glare (SEASKY sets, Island among them): one fixed sun for all, 45 deg high, from the west (late afternoon).
+- D278 (2026-12-13) Fixed sun elevation is clamped to 30-65 deg, also for a glare painted low in the sky, so shadows stay short.
+- D279 (2026-12-13) Session keys: F2 (our sun off/on) and Num- (shadow-only view) stay; F3 (clock step) and K (sun hold) belong to the archived clock sun only.
+- D280 (2026-12-13) Shadow LOD bands: near characters keep their own tiles (16 x 256, every frame, D221 radius); every other visible character casts into one shared, lower-resolution far map centered on the player (one extra lookup per pixel).
+- D281 (2026-12-13) The far map refresh rate is the slowest one whose lag stays invisible or nearly so (chosen by measurement, moving and still shots), not a fixed number.
+- D282 (2026-12-13) Far hills cast (D243: world blocking beyond the static far cascade) are part of F5.6e, done after the far characters.
+- D283 (2026-12-13) Far shadows have their own switch `[Render] FarShadows`, on by default.
+- D284 (2026-12-13) Self-shadow works in the far band too: far characters and far props (trees) are receivers (were near-cascade only, F5.5: +0.7 ms); over budget -> measure before cutting.
+- D285 (2026-12-13) New Gameplay phase (narrows "gameplay out of scope"): map fog of war, map notes with flags like Heroes 3, identify an item on the loot screen with a character's skill; each researched first.
+- D286 (2026-12-14) Baked-sun maps keep their baked sun and terrain shade (no per-pixel world sun there; a re-bake stays archived, D271).
+- D287 (2026-12-14) Far characters cast only when the game view drew them in the last 30 scenes with engine sun visibility above 0 (`[Debug] FarSeen`). Why: hidden characters cast shadows (Vacas LobberPods out of view, NPCs indoors); 16 of 18 skipped, cost 0.15 -> 0.02 ms per frame.
+- D288 (2026-12-14) Character tiles only for characters the game view drew in the last 30 scenes or within 600 units of the camera (`[Debug] TileSeen`, `TileNear`). Why: Start ran at 80 fps, animals behind a closed door took all 16 tiles; GPU frame 9.5 -> 7.9 ms.
+- D289 (2026-12-14) World-polygon sun normals are computed on the GPU (geometry shader, kept bound, pass-through for other draws); the CPU path stays as `[Debug] WorldNormalGpu=0`. Why: 93% of those draws are hidden in the final image (hidden_work); Traveling p50 10.4 -> 7.2 ms (Shadows=0 6.7).
+- D290 (2026-12-14) Model light results are kept per (source vertices, object) and reused while every input byte is equal (`[Debug] LightMemo`, 2 = check). Why: static props get the same light every frame; Start 7.43 -> 6.6 ms, check run 0 differences.
+- D291 (2026-12-14) Shadow cascades hand over by camera distance: blend into the next one over 560-740 texels (prop shadow fades out where the hills cascade has none), where prop sets never re-centre. Why: tree shadows appeared abruptly, as if sprouting (F5.5d sessions).
+- D292 (2026-12-14) Faces within N.L 0..0.05 of edge-on fade in the sun and the shadows cast on them (shader and core facing_vis). Why: wall speckle under the vertical BOOTCAMP sun: N.L from screen derivatives flips sign per pixel.
+- D293 (2026-12-14) BOOTCAMP keeps its vertical StaticSunLight for shadows; a tree shadow reaching a wall under it waits for a genuine cause (sky occlusion, AO), no special case now. Why: a special case would be a hack.
+- D294 (2026-12-14) Far shadow review: every distance tier uses one ground distance from the camera, the same in and out, and every change fades over a few seconds. Why: shadows popped in and left later than they came (F5.5d session 3).
+- D295 (2026-12-14) F5.5e in one milestone (no split): a redrawn cascade 1 or 2 cross-fades from a copy of its old layer over 2 s (no INI key); one copy slot (~32 MB VRAM), a redraw during a fade ends it at once; cascade 0 switches at once (ratio ~1.0).
+- D296 (2026-12-14) Cascade hand-over band by ground distance (x, z) from the camera, same numbers as D291 (cascade 0 300-740 units, cascade 1 1600-2960): one distance in every direction. Why: D294; light texels stretched it ~2x toward a low sun.
+- D297 (2026-12-14) Our sun pass writes the game view's last engine sun visibility back into each model it lights: the pass changed the cached value in 89 of 593 calls (Traveling). Why: keep the engine's own state; the 8 Hz far flicker of F5.5d no longer reproduces, guard kept.
+- D298 (2026-12-14) Tile <-> far layer switch of a character stays instant (one 3000 threshold, same in and out): one switch in a whole SturmArvore walk, ~13 px tall at that distance. Why: no visible pop measured or reported; revisit if it shows up in play.
+- D299 (2026-12-14) D296 reverted: the hand-over band stays in light texels (D291). Why: crowns were shaded in pieces, worse than before; the receiver-based band cannot make a caster's shadow come and go at one distance.
+- D300 (2026-12-14) Baked-sun maps: a cast shadow brings the baked light down to the map's lightmap floor (ambient, the baked shade tone) and is no longer cut where the world blocks the sun (`[Debug] BakedFloor`). Why: Sturmford city: tree shadow 28 vs baked church shade 19, straight cut.
+- D301 (2026-12-14) F5.7 splits: F5.7a water research (who draws each water, how to tell it from game state), F5.7b the reflection effect.
+- D302 (2026-12-14) F5.7a saves, one per water type: Island (ocean; the current save, not the old Island 2), Fountain (fountain), Sewer (sewer), Water (bootcamp river/pond, water at the screen center). [exception to one-save rule: research, four subjects]
+- D303 (2026-12-14) Reflection technique starts as screen-space reflection with a sky fallback, kept subtle so it does not look too realistic next to the rest of the game.
+- D304 (2026-12-14) Every water type gets the reflection (ocean included): one switch, strength per type.
+- D305 (2026-12-14) Every water must look transparent, ocean and fountain included (see what lies under the surface); F5.7a finds what is drawn under each water, F5.7b makes it show.
+- D306 (2026-12-14) F5.7b splits: F5.7b1 reflection on the already translucent waters (ocean, sewer, bootcamp), F5.7b2 transparency for every water (opaque fountain/water125 drawn translucent after their bottom, see-through tuning, dark seabed).
+- D307 (2026-12-14) F5.7b1 A/B runs use save Water (bootcamp river: trees and sky near); Island only in the closing play test.
+- D308 (2026-12-14) Reflection starts at ocean 30%, other waters 20%, with a Fresnel term (strong at grazing view, near zero looking down), strengths in the ini.
+- D309 (2026-12-14) The reflection ripples a little with the water's own animated texture (not a flat mirror).
+- D310 (2026-12-14) Water reflection becomes planar (scene seen from the camera mirrored in the water plane) instead of SSR: SSR dies looking down, dark shadows at the screen edges. Why: planar does not depend on what is on screen (F5.7b1 session). [replaces D303 technique]
+- D311 (2026-12-14) Before planar, test a hybrid reflection: the F5.7b1 SSR where it hits, an environment fallback where it misses (looking down, screen edges); planar (D310) only if rejected. Why: cheaper to try first. [defers D310]
+- D312 (2026-12-14) Water see-through follows the water crossed by the view: clear where shallow (near the shore), opaque where the path is long (horizon), from surface vs bottom depth in the frame copy. [for F5.7b2]
+- D313 (2026-12-14) Order: F5.7b2 water transparency before the reflection milestones (F5.7c hybrid, F5.7d planar). Why: the transparency matters more.
+- D314 (2026-12-14) F5.7b2 splits: F5.7b2a see-through by depth on the waters already drawn translucent (bootcamp, sewer, ocean), F5.7b2b opaque waters (fountain, water125) redrawn translucent after their bottom.
+- D315 (2026-12-14) F5.7b2a A/B runs use save Water (shallow river over terrain).
+- D316 (2026-12-14) Ocean seabed stays as drawn (near black): see-through shows only on the shallow band; a lighter seabed is decided later from shots.
+- D317 (2026-12-14) See-through starts at 85% in the shallowest water, opaque from a depth tuned by shots; values in the ini, one per water type.
+- D318 (2026-12-14) Opaque depth starts at 600 world units (300 hid the submerged pillar bases in save Water). Why: run f57b2a.
+- D319 (2026-12-14) See-through never below the game's own: alpha = min(game alpha, 1 - see_through); the horizon keeps the stock see-through. Why: run f57b2a.
+- D320 (2026-12-15) See-through values per water texture (Ocean, Ocean4, slime, water123, ...): ini [Water] <texture>Clear / <texture>Depth over the ocean/other defaults. Why: moat Ocean4 and Island Ocean need opposite changes.
+- D321 (2026-12-15) Ocean4 (bootcamp moat) clear 55%; Ocean class default 30% in F5.7b2a so the Island ocean is not darker than stock.
+- D322 (2026-12-15) New milestone F5.7b2c: under-water lift, what lies under the ocean shows lit and bluish instead of near black; first measure why the seabed is black (texture, light, fog).
+- D323 (2026-12-15) Sewer accepted with a minimal difference: its water uses the floor's own texture.
+- D324 (2026-12-15) Moat (bootcamp Ocean4) back to 85% at the shore, opaque depth 450 (default for every water): 55% drew a hard veil edge on the land. Why: the edges were too dark (session 2). [replaces D321 moat value, D318 depth]
+- D325 (2026-12-15) See-through keys per map: [Water] <world>.<texture>Clear/Depth over <texture>Clear/Depth: the Island ocean and the bootcamp moat are both Ocean4.
+- D326 (2026-12-15) Island ocean (isleofashes Ocean4) keeps 55%: better near the edge; mid distance stays dark (no shallow band, rock falls deep) until F5.7b2c. Why: session 2.
+- D327 (2026-12-15) F5.7b2a accepted from the shots (moat depth 450, clear 85%); WaterClear stays off by default until the water work is released. Why: the transparency looks right.
+- D328 (2026-12-15) Reflection target: Morrowind-like full scene reflection, planar, mixed with the depth see-through by Fresnel; study OpenMW water first. Next: F5.7d before F5.7b2b/c; the hybrid test F5.7c is dropped. Why: + screenshot. [replaces D311]
+- D329 (2026-12-15) Planar reflection starts at 50% at grazing view, tuned by shots. [replaces D308 strengths for planar]
+- D330 (2026-12-15) F5.7d is split: F5.7d1 research + proof (OpenMW study, engine scene drawn from a camera mirrored in the water plane, `water_mirror` meter, mirror image), F5.7d2 build (compose with the depth see-through by Fresnel, key, ini, A/B, play test).
+- D331 (2026-12-15) The planar reflection shows the whole scene: world, sky, characters, objects; an ini key may drop the characters if they cost too much.
+- D332 (2026-12-15) Reflection at half resolution by default (full as an option) when needed to stay above 100 FPS.
+- D333 (2026-12-15) Reflection ripples/distortion wait for their own milestone after the clean reflection is accepted.
+- D334 (2026-12-15) Loot screen in widescreen: the side art shows a transparency glitch; fill the background with the game's own wood texture instead; own milestone after the water work.
+- D335 (2026-12-15) Key L switches the planar reflection; the SSR is retired from use, its code kept.
+- D336 (2026-12-15) Planar reflection off by default until the water work is released, on in the test profile.
+- D337 (2026-12-15) One mirror pass per frame: only water at the mirror plane height reflects; waters at other heights keep the see-through only.
+- D338 (2026-12-15) Reflection 50% at grazing view for every water, with per-texture and per-map ini overrides as for the see-through (D320, D325).
+- D339 (2026-12-15) Mirror at full resolution tested on Island (automatic run, cost measured); becomes the default if frametime p50 holds ~5.6 ms.
+- D340 (2026-12-15) The bootcamp moat keeps its reflection: no per-map off key there (bootcamp also has ocean).
+- D341 (2026-12-15) Reflection strength stays 50% at grazing view; waves may improve it later (D333).
+- D342 (2026-12-15) Sloped/stepped water (BEETHOVEN sewer): the mirror plane is the one with the most water triangles under the eye, and water draws within 32 units of it read the same mirror (small shift on slopes). [extends D337]
+- D343 (2026-12-15) Island ocean surface more see-through under the reflection: isleofashes ocean4 clear 85% (was 55%, D326). [replaces D326 value]
+- D344 (2026-12-15) Characters in the reflection: on by default; `[Render] WaterMirrorChars=0` drops them; "character" = the animated-model class of the shadows (nodes >= 20, animations >= 8), props stay.
+- D345 (2026-12-16) Solid walls lit per vertex (surface flags 0x1101, no lightmap, not VisBSP) join the sun world layer; `[Debug] VertexWalls`. Why: DRANGHEIMCITY had 187 of ~6400 wall polygons in it, shadows crossed every wall. [extends D179]
+- D346 (2026-12-16) A prop shadow stops at the first world surface behind the prop (new layer); props under the same roof keep their shadow on their floor. Why: no outside shadows inside, or the reverse.
+- D347 (2026-12-16) On baked-sun maps a caster behind a world surface makes no shadow (drops that part of D300). Why: rooms are lit by lamps above the floor tone, so trees and lampposts shaded them through roofs (seen in game, Sturmford and Drangheim).
+- D348 (2026-12-16) World draws take the stock distance fog per pixel instead of at polygon corners; `[Render] FogPixel` (1). Sky fog, other fog kinds and models keep the vertex fog. Why: surfaces changed tone when walking or turning; big walls got the wrong fog.
+- D349 (2026-12-16) Polygons lit per vertex keep the triangles of the whole polygon after the stock CPU clip; draws whose colors are not the corners' stay stock; `[Render] FixedFans` (1). Why: walls changed shade while walking, cause measured on shot pairs.
+- D350 (2026-12-16) No added shadows from buildings and mountains on vertex-lit maps (Dragheim); they stay as in the original. Why: the map was built that way.
+- D351 (2026-12-16) Dragheim cost target: p50 at most 1 ms above the GOG wrapper in the same 4:3 view, shadows on, no quality lost.
+- D352 (2026-12-16) Small 3D triangle draws with unchanged state wait in a batch and go out as one indexed draw; every use of the D3D11 context sends the batch first (Gpu::Ctx); `[Debug] DrawBatch` (1). Why: 91% of 2847 draws per frame changed nothing.
+- D353 (2026-12-16) `ddraw_api` meter only in the test profile (was always on). Why: it counted ~8000 calls per frame in normal play and nothing depends on it.
+- D354 (2026-12-16) NPC talk crash fixed at the source: the text table loaders of cshell.dll and object.lto get 4 zeroed bytes after the text (byte-checked call patch at module load); `[Fixes] TextTables` (1). Why: stock game bug that crashes the game; F2.6 asked for guard or fix.
+- D355 (2026-12-17) With a scaled or MSAA image the 3D has no half-pixel offset and is stretched by the 0.1 pixel the game clips, so it sits on the same grid as the 2D and reaches every border; scale 1 without MSAA keeps the D3D7 rule. Why: white line around the game area (F3.5b).
+- D356 (2026-12-17) Opaque waters (fountains, wells, water125) are drawn late, right before the first translucent draw: blended, no Z write, same see-through, reflection, light and shadows; only polygons facing up; `[Render] WaterOpaque` (1). Why: D305.
+- D357 (2026-12-17) Opaque waters have their own see-through (`[Render] WaterClearOpaque`, 35, play test OK; per map `OpaqueClear`). Why: at 85% the shallow fountain looks empty; the fountain and the moat share ocean4.
+- D358 (2026-12-17) Doorway bug fixed by repeating the engine's own portal test with the box grown by 32 units (`[Fixes] Doorways`, `DoorwayMargin`); doors still closed keep their room hidden. Why: cause measured (visibility.md); DrawAll would list every room on every map.
+- D359 (2026-12-17) Under-water lift is done in the water draw (it reads the frame copy): only what is seen through the water is lifted, the seabed draw stays as the game's.
+- D360 (2026-12-17) The lift applies only to ocean waters whose bottom shows very dark; lit bottoms (moat, fountains, sewer) stay as now.
+- D361 (2026-12-17) Lift strength is chosen from simulated images before the build.
+- D362 (2026-12-17) Under-water camera view (diving) is out of F5.7b2c, later milestone.
+- D363 (2026-12-17) Water art (textures under `sprites\water\` or `spritetextures\water\`) never blocks the sun (world layer); `[Debug] WaterBlocksSun=1` restores the old rule. Why: the hidden BlueWater0 box shaded the whole Island seabed (effects.md, F5.7b2c).
+- D364 (2026-12-17) Ocean defaults: bottom lift 100% (limit 40%), water color x2 (`[Render] WaterLift`, `WaterLiftLimit`, `WaterBright`; per map `Lift`, `Bright`); bootcamp moat keeps the game's color. Why: option C of runs f57b2c/sim_A-D looks best; the moat was already too clear (D324).
+- D365 (2026-12-17) The mirror plane is the water height with the most screen pixels under the eye (was: most triangles). Why: save Water, a big 2-triangle surface lost to a far 5-triangle fountain; reflection vanished by angle (F5.7e). [replaces the D342 weight]
+- D366 (2026-12-17) Loot screen in widescreen: the sides keep the parchment (D91); only the transparent pixels of the loot background get the interface wood (wooden table of the character/merchant screens). [narrows D334]
+- D367 (2026-12-17) Loot evidence comes from one play test: find a chest or bag, save in front of it (save Loot), open it, press the shot key; that save then drives every automatic A/B.
+- D368 (2026-12-17) Loot screen: the game's screen photo is not drawn; seamless wood (80% dark) instead; `[Render] LootWood=0` restores it, `LootWoodDark` sets the shade. Why: the photo is opaque where it shows the wrong 3D, wood under it never showed; play test worked. [changes D366]
+- D369 (2026-12-17) F5.7f splits in this order: F5.7f1 waves (research + build), F5.7f2 rain drops, F5.7f3 ripples from walking.
+- D370 (2026-12-17) Wave "volume" comes from shading only (animated normals: sun highlight, Fresnel, reflection and see-through bent by the waves); the water geometry stays flat.
+- D371 (2026-12-17) Walking ripples come from the party and, if cheap, from characters (NPCs, monsters) in the water.
+- D372 (2026-12-17) Rain drops only where the game itself rains (read from game state); no rain of our own.
+- D373 (2026-12-17) Waves, drops and ripples are off by default until the water work is released, on in the test profile.
+- D374 (2026-12-17) F5.7f1 A/B runs use save Island (ocean); F5.7f2 needs a rain save.
+- D375 (2026-12-17) Water in fog: the stock fog is taken off the bottom seen through the (unfogged) water; a bottom nearly all fog keeps the game's alpha; `[Render] WaterUnfog` (1). Why: save UglyWater (Drangheim fog): whitish water with a visible white line.
+- D376 (2026-12-17) Under-water lift off by default (`[Render] WaterLift=0`); water color x2 stays. Why: quicksave Drangheim: the lifted cliff under the shallow edge drew a light line around the water. [overrides the D364 lift value]
+- D377 (2026-12-18) Waves start at the default strength (ocean 25%, other 18%) with the mirror image bent less: `WaterWaveBend` 5 px (was 12) so reflections stay recognizable. Why: keeps more of the reflection (Island shots f57f1).
+- D378 (2026-12-18) The reflection's Fresnel weight uses the flat water, not the wave normal: waves bend the mirror image, shade and light the water, but do not weaken the reflection. Why: Island bend-5 shots: reflection fainter than with waves off.
+- D379 (2026-12-18) Back to the wave normal's Fresnel for the reflection weight. Why: without it the water looks flat and the stock texture shows through too much; the highlight stays. [replaces D378]
+- D380 (2026-12-18) Shore fade: the whole water fades out over the last units of depth, its edge blends into the terrain; `[Render] WaterShore` (units; 0 = off by default, 24 in the test profile).
+- D381 (2026-12-18) F5.7f2 (rain drops) done whole in one milestone, not split into research + drops.
+- D382 (2026-12-18) Raining = read from the client rain itself (its lines' lives running down), not a list of maps: rings only where the game rains, inside its volume and view distance. Why: D372 (game state); the game has one rain (STURMFORD, always on).
+- D383 (2026-12-18) Rain rings default to cell 96, crest 3, strength 100 (were 48 / 2 / 60): the smaller rings vanished among the waves at 800x600. Why: shots f57f2 ringdef/ringbig/on2 (rings only and with waves); tuning stays open for the play test.
+- D384 (2026-12-18) The mirror image is bent by the normal's tilt only (normal minus up), not the whole normal: flat water no longer moves the reflection a few pixels with the camera pitch, so drops starting or stopping do not shift it. Why: found while adding drops (shader review).
+- D385 (2026-12-18) F5.7f3 walking ripples dropped: no interactive water. Why: the game does not need interactive water. [overrides D371]
+- D386 (2026-12-18) F5.6d split: F5.6d1 research (dynamic light list, who adds it, spells/fire on walls and models; point_lights.md with 2-3 options and cost), F5.6d2 build. Why: light objects and dynamic lights were still "to do".
+- D387 (2026-12-18) F5.6d goal: characters and props lit softly per pixel by room lights (no "spotlight" clip), dynamic lights (spells, fire) per pixel on walls/floors; lightmaps kept (right shadows); lamps re-done per pixel only if cost fits.
+- D388 (2026-12-18) F5.6d1 runs automatically on the new saves Room and ThroneRoom (GuberlandCity, 51 light objects; Start/Church no longer exist); a dark place with a fire caster comes with the later test session.
+- D389 (2026-12-18) Added to Next: save/load more games than the stock limit; researched before any code.
+- D390 (2026-12-18) F5.6d order: F5.6d2 characters/props per pixel from the map lamps (no clip); F5.6d3 real Torchlight light around the party; spell-bolt lights later (Next); lamps per pixel on walls last. Why: F5.6d1 found no dynamic light in MM9. [refines D387]
+- D391 (2026-12-18) F5.6d2 plan: each lit model vertex carries its model-space position, normal and light-set id beside the draw vertex (per-frame table of the engine-picked lights); engine and soft mode, both here.
+- D392 (2026-12-18) F5.6d2: sun and ambient grid stay per vertex (diffuse, sun share unchanged); only the lamps' part moves per pixel, then the soft knee per pixel.
+- D393 (2026-12-18) F5.6d2 switch `[Render] LampPixel`, off by default until play tested, with its own in-game key.
+- D394 (2026-12-19) Map lamps per pixel on by default (`[Render] LampPixel=1`), key O to compare; LampScale stays 100. Why: objects match the light source better. [changes D393]
+- D395 (2026-12-19) F5.6d3 in one milestone (state research + light); split into F5.6d3a/b only if the research grows.
+- D396 (2026-12-19) Party light radius and strength follow the spell's power (caster skill/level) when the game holds it, times an INI scale; light on whenever the spell is active (no dark-place rule); no shadows for now.
+- D397 (2026-12-19) Party light switch off by default until play tested, with its own key; automatic runs on saves Torchlight/TorchlightOff, play test in a dark dungeon save with a Torchlight caster.
+- D398 (2026-12-19) Party light defaults: radius 400% of the spell table radius (Normal 368 units), strength 100%; rank from the effect amount. Why: A/B f56d3_r400 (first visible pool, x10 lights the whole cave); the table radius never reaches the floor (camera y ~120).
+- D399 (2026-12-19) Party light color 255,180,80 (yellowish, like a torch).
+- D400 (2026-12-19) Party light falloff 0.5 (was 2) and no facing term (was 50%): light by distance only, continuous across polygon edges like the lightmap bake (D224). Why: session 2 triangle by triangle = only the nearest polygons lit + per-triangle seams (runs f56d3_u_*).
+- D401 (2026-12-19) Party light on by default (`[Render] PartyLight=1`), key T to compare. Why: looks right in play (session 3). [changes D397]
+- D402 (2026-12-19) Next milestone T1: make the test process faster (build/test/check and automatic runs), measured first. Why: the test process was too slow.
+- D403 (2026-12-19) The WARP tests keep their shader cache across runs (compacted to the run's variants); WARP runs in the background beside the other groups, core first alone. Why: T1, 127 of 148 s of the WARP run were cold compiles; check.ps1 > 3 min -> 37 s, 954 checks.
+- D404 (2026-12-19) `check.ps1 -Deploy` primes the game shader cache from the test cache (`tools/shader_cache.py prime`), older sources dropped. Why: T1, first game run after a shader change 67 -> 16 s (Island: 1 gs compiled, 158 ms); cache 38 MB (227 of 251 stale) -> 1.8 MB.
+- D405 (2026-12-19) Shader compile time is cut by the shader source, not compiler flags: proposed milestone T2 ([unroll] nests in the shadow/water paths). Why: SHADOW O3/O1/O0 all ~120 s, same 396 KB bytecode; WATER SHADOW 102 s, SHADOW 40 s of ~170 s per main-shader edit.
+- D406 (2026-12-19) T2 bars: pictures differ by at most 1 level (nothing visible), GPU cost up to +0.1 ms, no play test unless a shot changes; done when the main-shader compile is < 60 s, else water becomes T2b.
+- D407 (2026-12-19) The shadow 4x4 tent grids are [loop] (outer gy/gx), the 4 bilinear taps stay [unroll]. Why: T2, main pixel shader 9 variants wall 163 -> 3.8 s (sum 398 -> 12 s), bytecode 4-5x smaller; Island A/B land 0 px > 1 level, GPU p50 9.61 = 9.61 ms.
+- D408 (2026-12-19) No ambient occlusion in the game: F5.10a is dropped and AO leaves the effect list. Why: does not suit the game. [overrides D4 for AO]
+- D409 (2026-12-19) Saves: as many as the game's format allows, with a scrolling list; quicksave rotates over 3 files. Stock has fixed slots and no scroll.
+- D410 (2026-12-19) Saves split into G1a (research + meter, no play test) and G1b (build + play test).
+- D411 (2026-12-19) G1b split into G1b1 (list by file, scroll, free slot on save, load) and G1b2 (quicksave rotation, quick load = newest). Why: scroll/text of the stock controls not yet researched.
+- D412 (2026-12-19) Save/load list: rows 0-1 fixed (quicksave, autosave), rows 2-9 scroll over the other saves, newest first; in save mode the first scrolled row is "empty (new save)"; wheel and arrow keys only, no scroll bar. Why: the game has no scroll bar art.
+- D413 (2026-12-19) Saves that share a slot today are not changed on disk: they only become visible; overwriting one gives it a free slot of its own; the minisave state they already share is lost. Why: the lost state cannot be rebuilt.
+- D414 (2026-12-19) Load list with 3 quicksaves: row 0 = newest, the 2 older ones in the scrolled list as "quicksave (2)" and "quicksave (3)".
+- D415 (2026-12-19) G1b3 in one milestone with G1b2: save date/time per row, "New save" marker, scroll bar, quicksave rotation.
+- D416 (2026-12-19) Save date and time shown in each row, right of the name, in the Windows user's short date and short time format (GetDateFormat/GetTimeFormat, LOCALE_USER_DEFAULT); time = the .HDR last write.
+- D417 (2026-12-19) The empty save-mode row shows "New save" in another of the game's text colors (gold or light gray); it is a separate label, not the row text (the screen uses the row text as the file name), hidden while that row is selected.
+- D418 (2026-12-19) Scroll bar: an indicator only (track + thumb for the scrolled rows 2-9), no clicks; wheel and keys still scroll. [supersedes D412 for the scroll bar]
+- D419 (2026-12-19) Quicksave rotation (D409, D414) dropped after it worked once: stock single quicksave kept; slots 126-127 free for named saves (2..127). Why: the list would be too crowded.
+- D420 (2026-12-19) After the saves, the map: G2a researches the map screen, then fog of war and flags are built (D285). Why: both use the same screen. [refines D285]
+- D421 (2026-12-19) Map fog of war in the style of Heroes of Might and Magic III: unexplored is covered, explored stays revealed; existing saves start fully hidden; an INI option turns it off.
+- D422 (2026-12-19) The map must be robust: flags of several colors mark points of interest; zoom wanted.
+- D423 (2026-12-19) The covered area of the map is a starry night sky, as in Heroes III, not plain black. [refines D421]
+- D424 (2026-12-19) Map navigation: hold and drag to move, mouse wheel and a slider under the map to zoom; no scroll bars, arrows or overview map; the two painted arrows are covered. Why: bars and arrows looked odd, the overview was not wanted.
+- D425 (2026-12-19) Fog reveals a circle around the party, smaller in dungeons; rooms behind a wall may show. No line-of-sight test.
+- D426 (2026-12-19) Flags (recommended answers, not objected to): pick a color under the map, a still click places it, optional note shown on hover, right click deletes; allowed on covered areas.
+- D427 (2026-12-19) Map build order: G2b1 drag + zoom, G2b2 fog + record per save, G2b3 flags. Why: fog and flags are drawn over the zoomed view.
+- D428 (2026-12-19) Flag look as in Heroes III: waving cloth with folds, pole with a golden ball, its eight player colors (a pennant closer to the original icon was tried and rejected); our own drawing, not its files. Why: the mod is public and that art is not ours. [refines D426]
+- D429 (2026-12-19) Everything new on the map screen is made at 800x600 in the game's UI style and enlarged with the rest of the UI: game art loaded from its files where it exists, our flags drawn to match (1 px dark brown outline, few tones). [refines D428]
+- D430 (2026-12-19) Map look approved as in the last G2a mockup; the stock 6x6 party arrow stays as shown there, a larger one is offered again when G2b1 is seen in the game.
+- D431 (2026-12-19) Map zoom from the whole image in the frame up to 3x; what is outside the image shows the starry sky.
+- D432 (2026-12-19) The map opens centered on the party with the last zoom used while the game runs; the first time at the original size (1:1).
+- D433 (2026-12-19) The party arrow on the map is larger (17x17 instead of 6x6, our own drawing in the stock blues) and turns to the exact heading. [supersedes D430 for the arrow]
+- D434 (2026-12-19) G2b1 approved in play; the zoom bar and its buttons go 3 px up (center y 578 of 600), clear of the book's edge; G2b3's flag row follows the same line.
+- D435 (2026-12-19) Map fog radius: 36 map pixels as in the approved mockup, at least 350 world units (maps drawn at a large scale); one rule, no table of map kinds. Why: the scale already makes it smaller in dungeons. [refines D425]
+- D436 (2026-12-19) The explored record stores where the party was, not the revealed pixels; it is always kept, MapFog=0 only shows the whole map; records of deleted saves are removed at the next save.
+- D437 (2026-12-19) Map fog look and circle size approved in play (Guberland).
+- D438 (2026-12-19) The map opens with no flag color picked; a click on a color picks it, again puts it away. Why: a stray click must not plant a flag. [refines D426]
+- D439 (2026-12-19) Placing a flag opens its note at once: Enter keeps it, empty or Esc = no note; a click on a flag edits its note. [refines D426]
+- D440 (2026-12-19) Map notes take accented letters, from the game's own font sheet for characters 128-255 (no drawing of ours needed).
+- D441 (2026-12-19) A map note is one line of 40 letters at most.
+- D442 (2026-12-19) A right click deletes a flag at once, without asking. Why: placing it again is quick.
+- D443 (2026-12-19) Before the next milestones: F5.5g Guberland slowdown, then F5.7g water rework, then F5.6i bright stool in the dark cave.
+- D444 (2026-12-19) Wave volume by relief computed in the water shader, seen from every angle; the water surface stays flat geometry. Why: a moving mesh can open gaps at shores and piers. [extends D370]
+- D445 (2026-12-19) Water highlight: a soft sky reflection seen from every side plus a wider sun trail. Why: the highlight shows only toward the sun.
+- D446 (2026-12-19) The mirror pass is skipped while the GPU counts under 64 visible water pixels for 30 frames; no fresh count = drawn. Why: save Slowdown, 1.1 ms per frame for water behind hills.
+- D447 (2026-12-19) The sea drops its painted texture: the shader uses the texture's mean color (key Plain; ocean 100 %, other water 0 %). Why: stretched blotches looked like jelly; rivers and sewers show their flow there, tuned later per save.
+- D448 (2026-12-19) No shore fade on opaque waters drawn late (fountains, wells). Why: a basin shallower than the fade looks empty (save AguaFonte). [narrows D380]
+- D449 (2026-12-19) Water light limited to a 2-unit world grid, glints almost off, softer sun, ocean texture back at 50 %. Why: play test, pretty but far more detailed than the game around it. [replaces the D447 values]
+- D450 (2026-12-19) The sea has its own wave light (`WaterSea*`): 1-unit cells, fine ripples, some glints; fountain and moat keep D449 (approved). Sewer slime: waves x2, color 150 %. Why: play test, sea like jelly again, sewer water hard to see.
+- D451 (2026-12-20) Closed maps (no day and night; not BOOTCAMP): no sun on the water; the map's lamps shine on the waves (`WaterLamp`) plus a wet sheen (`WaterSheen`). Why: play test, sewer without shine looked like a passing shadow.
+- D452 (2026-12-20) Water light cells are crisp with `TextureFilter=point`, smooth with filtered. Why: user wants a pixelated sea when the filter is off.
+- D453 (2026-12-20) One wave light for every water (the sea's values, replaces D450's split). Map lamps are read whole at world start; a lamp shines only while no wall hides it from the eye. Why: play test, fountain and moat wanted the same; torches shone only near.
+- D454 (2026-12-20) `WaterHaze` (distance fog on the water) exists but is off by default: the game draws its water without fog. Why: not needed, the band at the Guberland horizon is real land and stays as it is (user).
+- D455 (2026-12-20) All lamps around are wall-tested (up to 512, 8 rays per frame); the 16 nearest in sight shine. Why: play test, a torch in plain view was 30th of the 24 nearest lamps and lit up one step later. [changes D453]
+- D456 (2026-12-20) Shore fade and see-through end where one pixel (of the 800x600 image) spans 150..450 units of sea. Why: user, small dark steps at the horizon of isleofashes: the seabed meets the surface there and showed through the last row.
+- D457 (2026-12-20) Anything in the dark stays dark unless a light or a spell reaches it (user): in closed places models lose the grid light of map lights behind walls; open air and lights made to shine through walls unchanged. `[Render] DarkModels` (1).
+- D458 (2026-12-20) The sky under the map is the game's own night star texture (STARFIELD, read from TEXTURES.REZ at run time), its tiles turned so the repeat does not show; our drawn sky only if it cannot be read. Why: user. [refines D423]
+- D459 (2026-12-20) `UiFilter` decides for everything we draw ourselves in 2D (map, its fog edge, sky, flags, notes, zoom bar, arrow, side art): point = sharp pixels, no forced bilinear. Why: user.
+- D460 (2026-12-20) Identify on the loot screen (G3, after the map work): the player picks the character and right-clicks the item, as in the inventory; not automatic. Why: user. [refines D285]
+- D461 (2026-12-20) Not identified items show green in the chest list too, as on the character's side. Why: user; the stock chest list draws every item in one color.
+- D462 (2026-12-20) G3b: loot screen right click = the inventory's, both lists: not identified -> identify (a failure only speaks); broken and identified -> repair; else the description. `[Game] LootIdentify=1` (0 = stock), ini only. Why: user. [refines D460]
+- D463 (2026-12-20) Not identified chest rows use the inventory's green font (0x32), no other color. Why: user. [refines D461]
+- D464 (2026-12-20) G3b calls the game's dispatch 0x10011900 with the inventory screen object (0x100d9e28, made at start), not a copy of the rules: identify, repair, followers, voices are the game's. Why: R4. [refines D462]
+- D465 (2026-12-20) F6 starts with F6a, launcher and package research (no mod code). Why: user; no research file for F6 (R5).
+- D466 (2026-12-20) Launcher: a small program before the game, styled after the game (its own art and fonts, no generic modern look), tabs by option type (Graphics, Gameplay, more groups as needed). Why: user.
+- D467 (2026-12-20) The launcher shows only options a purist would choose (looks, effects, quality of life); fixes for serious bugs (Doorways, TextTables, crash guards) and test switches stay ini only. Why: user.
+- D468 (2026-12-20) D141 confirmed: with consent at install the GOG Galaxy desktop shortcut is replaced by our direct one. Why: user. [confirms D141]
+- D469 (2026-12-20) Shaders are compiled at the first start with a visible progress screen, never a black screen. Why: user (first start after a version ~55 s).
+- D470 (2026-12-20) Launcher text in English; option list of mock v1 approved; labels in the common terms of PC game settings (V-Sync, Anti-aliasing, Texture filtering, Field of view), no descriptive sentences. Why: user.
+- D471 (2026-12-20) Launcher look: inspired by the game's art but not a copy of its Options screen; little information on screen (no hint lines, no map strip). Why: user rejected mock v1.
+- D472 (2026-12-20) Launcher look = mockup v6 A / v8 (re/captures/f6a_launcher): note parchment; header = main-menu map in the frame, "Revival" large (name font, cream, dark halo), game name small; tabs + Quit + Play below; rows "name ... value"; link and version at the foot. Why: user.
+- D473 (2026-12-20) Launcher Effects: one `Lighting` choice (Default / Enhanced: CharLight, LampPixel/LampMode, DarkModels) and one `Water` choice (Default / Enhanced: mirror, waves, rain, see-through, opaque waters). Why: user.
+- D474 (2026-12-20) Torchlight light (PartyLight) is a required fix, always on, not in the launcher (ini only). Why: user (the stock spell gives no light). [refines D467]
+- D475 (2026-12-20) Launcher Effects = three rows: `Shadows`, `Lighting`, `Water`, each Default (as the game) / Enhanced; shadows = one choice for Shadows, PropShadows, FarShadows; no intensity row (ShadowStrength ini only). Why: user. [refines D473]
+- D476 (2026-12-20) Launcher keeps three tabs (Graphics, Effects, Gameplay); Effects has room for later effects (volumetric fog). Water default in the launcher = Enhanced (shown in mock v8, not objected to). Why: user.
+- D477 (2026-12-20) First start (D469): the package ships a full `shaders.bin` built by the release; the launcher's "Preparing shaders" bar only compiles what the shipped cache misses. Why: user; DXBC is device independent, cold compile ~4 s after T2.
+- D478 (2026-12-20) Package = a zip extracted into the game folder; the launcher installs `dinput.dll` from `mm9revival\` on start and never deletes a game file (renames an unknown one). Why: user; R4 (U9Revival pattern).
+- D479 (2026-12-20) Uninstall = a separate program in `mm9revival\`, no button in the launcher. Why: user (little information on screen, D471).
+- D480 (2026-12-20) F6 split: F6b launcher (window, art read from the game's REZ files, ini keys), F6c install (zip, dinput.dll, shortcut D141, uninstall, Galaxy verify session), F6d shaders (shipped cache, launcher bar fallback). Why: user.
+- D481 (2026-12-20) Launcher = plain Win32, its 800x600 page composed in software from the game's art (no ImGui, no new library). Why: user; the whole look is game art.
+- D482 (2026-12-20) Launcher window without border (the page frame is the edge), centered, 800x600 x monitor scale shrunk to fit the work area (laptops); dragged by the header. Why: user.
+- D483 (2026-12-20) A value changes by left click (next) / right click (previous), and Left/Right on the selected row (Up/Down select). Why: user.
+- D484 (2026-12-20) A value the launcher does not offer (an ini edit, or a Default/Enhanced group with mixed keys) shows `Custom (ini)`; a click sets an offered value. Why: user.
+- D485 (2026-12-20) Play starts lithtech.exe in the game folder and the launcher closes. Why: user.
+- D486 (2026-12-20) The launcher is `MM9Revival.exe` in the game root, next to lithtech.exe. Why: user (easy to find; the shortcut points to it).
+- D487 (2026-12-20) Water Enhanced = WaterMirror, WaterWaves, WaterRain, WaterClear, WaterOpaque 1, WaterShore 24 (F5.7g play test ini), Default all 0; Lighting and Shadows groups 1 / 0. Why: D473-D475.
+- D488 (2026-12-20) Dead monsters on load (G4a, stock): `[Fixes] LoadAnimTime` (1) puts the first non-looping animation asked after a load for a restored character that IsDead to its last keyframe (SetCurAnimTime, no keys). Why: user; the game's tracker is not saved, only the dead state is.
+- D490 (2026-12-21) The selected row keeps its value in place; `<` and `>` are drawn beside it (`>` past the value column, band widened), not inside the text. Why: user (mock v8 shifted the value to fit the arrows). [refines D472]
+- D491 (2026-12-21) Quit sits at the foot, left, on the line of the link and the version; Play stands alone above the rows. Why: user clicked Quit by mistake beside Play. [refines D472]
+- D492 (2026-12-21) Indoor lamps get shadows and life (user: lights fixed, cast no shadows): F5.6j1 research + proof, F5.6j2 lamp shadows on floor/walls, F5.6j3 fine lamp light + flicker; outdoor lamps later. Before F6c.
+- D493 (2026-12-21) F5.6j order: shadows first. Why: user, the missing shadow is what reads as unnatural.
+- D494 (2026-12-21) F5.6j dungeon save = Chasm Dead (CHASMOFTHEDEAD, torches); also Room (house candles), ThroneRoom (chandelier), Torchlight (cave).
+- D495 (2026-12-21) Flame flicker subtle (intensity only), on by default after the play test.
+- D496 (2026-12-21) F5.6j covers props too: indoor props and characters stop casting sun shadows (the D156 stand-in) and cast lamp shadows. Why: user, some indoor objects show sun shadows too. [ends D156's "come later"]
+- D497 (2026-12-21) Up to 2 lamp shadows per caster (the 2 strongest lamps at it). Why: user (two candles, two shadows).
+- D498 (2026-12-21) A lamp shadow takes away exactly that lamp's share (bake model on walls/floors, per-pixel lamp term on models), INI scale. Why: user.
+- D499 (2026-12-21) Interiors may stay without any shadow between the sun shadow's removal (F5.6j1) and the lamp shadows (F5.6j2). Why: user; the original look, no false shadows.
+- D500 (2026-12-22) Lamp tiles are drawn by the engine from a camera at the lamp aimed at the caster, cone 2 asin(64 / distance), one 256 tile per (lamp, caster); no cube maps. Why: proof (whole silhouette, 0.14 ms) and D497's 2 lamps per caster.
+- D501 (2026-12-22) The Rua skirt question (roof rule lights her lower skirt a little) stays open, not chased. Why: user, the tavern lamp shadows come first; the NPC was already approved.
+- D502 (2026-12-22) F5.6j2 split: j2a characters' lamp shadows on floor/walls, j2b props as casters and shadows on models. Why: one conversation each.
+- D503 (2026-12-22) Props cast lamp shadows in F5.6j2a too (j2b: lamp shadows on models); props + world in one cached 6-face view per lamp, characters in their tiles; a holder (within 40 units) casts none of its light. Why: user ("precisa pegar tudo"). [refines D502]
+- D504 (2026-12-22) Save Chasm Dead is no lamp-shadow test save (no character near a strong lamp); Tavern is the main save. Why: user. [refines D494]
+- D505 (2026-12-22) The lamp share taken from the lightmap uses the map file's LightColor x BrightScale (the engine's model lights carry the color without BrightScale), read from the world .DAT at world load. Why: bake model (world_light.md) needs the bake's own scale.
+- D506 (2026-12-22) A lamp keeps its cube until another is 300 units nearer; a lamp with no prop gets none; a character tile of a lamp with a full cube takes the wall test from the cube's world layer. Why: SlowFPSShadows, slice swaps of 4-15 ms, 515744 world tris per pass.
+- D507 (2026-12-22) F5.6j2b is research + a measured proof only (world pose once per frame, reprojected into a lamp tile = the engine's tile vertices); the GPU tile drawing is F5.6j2b2. Why: user, one conversation per milestone.
+- D508 (2026-12-22) Saves for F5.6j2b: Tavern for the reprojection error, SlowFPSShadows for the cost. Why: user (D504 main lamp save; SlowFPSShadows measured the 1.18 ms pass).
+- D509 (2026-12-22) Automatic runs of F5.6j2b (ab_run, the game closes by itself) are launched without asking each time; play sessions still ask first. Why: user.
+- D510 (2026-12-22) F5.6j2b2: casters seen only in a tile (off screen, ~8% of tile calls) keep the engine redraw; posing them without the engine comes later. Why: user.
+- D511 (2026-12-22) F5.6j2b2 does lamp tiles first; sun tiles join only if the lamp tiles pass with room left, otherwise they become F5.6j2b2b. Why: user, one conversation per milestone.
+- D512 (2026-12-22) Our GPU tile path is on by default once its automatic check passes; the engine path stays behind an ini switch for A/B. Why: user.
+- D513 (2026-12-22) F5.6j2b2 saves: Tavern for the image, SlowFPSShadows for the cost; automatic runs (game closes by itself) launched without asking; play sessions still ask first. Why: user. [extends D508, D509]
+- D514 (2026-12-22) Next milestone is F5.5h (FPS drop to 60 at save PerformanceHorrivel), before F5.6j2b2b. Why: user.
+- D515 (2026-12-22) Visible-water count: up to 512 occlusion queries per frame (was 64), made on demand; the meter logs frames counted / dropped / most water draws. Why: F5.5h, 170 water draws at the bootcamp start dropped every count and kept the 3.6 ms mirror pass on hidden water. [extends D446]
+- D516 (2026-12-22) Mirror resolution: user plays with `WaterMirrorScale=50` (fountain 5.98 -> 5.58 ms in runs); the code default stays 100 until the user judges the 50% look in motion. Why: user.
+- D517 (2026-12-22) Next milestone is research on drawing the water reflection on the GPU (F5.7h), before the half-rate mirror; the mirror's remaining cost is CPU (2.6 ms, 1573 draws per pass in play at the fountain). Why: user.
+- D518 (2026-12-23) F5.7h research; the first build draws only the world on the GPU (floors, walls, terrain, sky), characters and props stay with the engine until a later milestone. Why: user.
+- D519 (2026-12-23) The GPU mirror may differ a little from the engine's mirror where the waves hide it (limit measured in the report); with the GPU mirror cheap enough, mirror resolution goes back to 100%. Why: user. [extends D516]
+- D520 (2026-12-23) Half-rate mirror is not measured in F5.7h; one save for the runs: AguaFonte. Why: user.
+- D521 (2026-12-23) The first GPU mirror build draws the world and the props (non-character models); characters stay with the engine. Why: user; props are ~54% of the mirror pass at the fountain (water_gpu.md). [replaces D518]
+- D522 (2026-12-23) F5.7h2 is split: F5.7h2a = world drawn by us from the mirror camera vs the engine mirror (diff + ms), F5.7h2b = props (texture, pose, model light). Why: user; props data is still unknown and both would not fit one conversation.
+- D523 (2026-12-23) The GPU mirror draws the world polygons the engine itself marks visible for the mirror pass (its visible-leaf list), not a frustum test of our own. Why: user; same set as the engine, cheap.
+- D524 (2026-12-23) A world polygon without a texture of ours yet (never bound by the engine) is skipped and counted in the `mirror_gpu` meter. Why: user.
+- D525 (2026-12-23) F5.7h2a is split: F5.7h2a1 = vertex proof (done in this conversation), F5.7h2a2 = the GPU draw with image diff and ms in its own conversation. Why: the vertex proof filled this conversation; the GPU draw needs its own pipeline work.
+- D526 (2026-12-23) The GPU mirror takes the visible world polygons from the engine's own polygon draw calls (d3d.ren 0x10066bc0, 417 per pass at the fountain), not from the visible-leaf list. Why: user; same set, no leaf research. [replaces D523]
+- D527 (2026-12-23) The mirror image diff limit (D519) is set after the first measurement, not before. Why: user; the waves hide small differences, the size is unknown.
+- D528 (2026-12-23) F5.7h2a2 is a proof only: the engine keeps drawing the mirror world; skipping its world draws and using ours (switch + play test) is F5.7h2a2b. Why: user.
+- D529 (2026-12-23) F5.7h2a2 draws our world polygons through the renderer's own draw path (world space, one draw per polygon, the engine's state), not from GPU-kept buffers. Why: same pixel path by construction; ~2k vertices per pass; GPU buffers only if the upload shows in the ms.
+- D530 (2026-12-23) GPU mirror world on by default once its automatic check passes; the engine's mirror world draw stays behind a [Render] switch for A/B. Why: user. [same rule as D512]
+- D531 (2026-12-23) Mirror image diff limit: at most 0.2% of pixels differ by more than 8, and only lone edge pixels, no areas. Why: user; F5.7h2a2 measured 0.075% over 8, lone edge pixels. [completes D527]
+- D532 (2026-12-23) Mirror world polygons we do not rebuild (lightmap made per draw, +0x2c != 0; no lightmap page; no texture record) stay with the engine's draw and are counted in `mirror_gpu`. Why: user; none at the fountain.
+- D533 (2026-12-23) Mirror resolution stays as is in F5.7h2a2b; back to 100% (D519) is decided after the props (F5.7h2b). Why: user.
+- D534 (2026-12-23) F5.7h2a2b play test: save AguaFonte plus one other water (sea or dock). Why: user. [extends D520]
+- D535 (2026-12-23) GPU mirror world stays off by default (`[Render] WaterMirrorWorld=0`), code kept for A/B; next is the props (F5.7h2b), where the pass cost is. Why: user; per polygon ours 0.81-0.95 us vs engine 0.53-0.55 us, the world draw is only 0.22 ms per pass (water_gpu.md). [replaces D530]
+- D536 (2026-12-23) F5.7h2b is split: F5.7h2b1 = props data (pose, textures per piece, states, model light vs the engine's, gain estimate), F5.7h2b2 = props drawn by us into side images (diff), F5.7h2b3 = in place of the engine's; stop after h2b1 if the gain is small. Why: user.
+- D537 (2026-12-23) A mirror prop without a game-view pose this frame stays with the engine's draw and is counted in `mirror_gpu`. Why: user; revisit if many.
+- D538 (2026-12-23) Mirror props are drawn from GPU-kept buffers (few draws, as the lamp tiles), not piece by piece through the per-call path. Why: user; the per-call world path was slower than the engine (D535).
+- D539 (2026-12-23) Mirror prop light is computed on the GPU from our model light replica inputs and compared with the engine's vertex colors. Why: user.
+- D540 (2026-12-23) F5.7h2b runs use only the save AguaFonte (D520); the h2b3 play test adds one other water (D534). Why: user.
+- D541 (2026-12-24) Mirror prop texture and states = the game view's first draw of the piece's skin (object, ctx +0x318); a piece without a kept state stays with the engine, counted in `mirror_props`. Why: user; skin rule from the decompile (water_gpu.md).
+- D542 (2026-12-24) Mirror prop vertex colors = the game view's lit colors (diffuse + specular after our relight) kept from the frame before, uploaded per frame; GPU light from the replica only if the diff fails D531. Why: user; frame-before colors 99.96% equal (F5.7h2b1). [replaces D539]
+- D543 (2026-12-24) F5.7h2b2 is split: F5.7h2b2a = props with texture, colors, opaque/alpha-test/translucent states into side images, compared with per-pixel lamps off on both sides; F5.7h2b2b = the per-pixel lamp term. Why: user.
+- D544 (2026-12-24) `[Render] WaterMirrorProps` is on by default. Why: user, after the AguaFonte play test (looks good, faster); the ocean is confirmed in the next play test. [completes D536]
+- D545 (2026-12-24) Next milestone F5.5i: 170-180 fps at the bootcamp closed gate (save PerformanceHorrivel) with the same image: part a = hidden water draws, part b = sun shadows, starting with the sun character tiles on the GPU (F5.6j2b2b moves into it). Why: user.
+- D546 (2026-12-24) Skipping scenery hidden behind walls is kept as the reserve of F5.5i, only if a and b do not reach the goal. Why: user; things could vanish from the view.
+- D547 (2026-12-26) F5.5ib is split: F5.5ib1 = sun character tiles on the GPU + the visible-leaf list kept when the engine drew no tile; F5.5ib2 = the model shade cost (needs its own profile first). Why: user.
+- D548 (2026-12-26) F5.5ib1 automatic runs: save PerformanceHorrivel for the cost, a many-character save for the tile compare (Vacas agreed; it is no longer in SaveGames, Rua with 9 tiles used). Why: user.
+- D549 (2026-12-26) F5.5ib2 aim changed: the model shade adds only ~0.1 ms, so the milestone removes the overhead around it (statistics, range lists, page protection, object walk). Why: profile f55ib2_p1 vs p0.
+- D550 (2026-12-26) Automatic runs of save LowFPS allowed for F5.5ib2 (measure and compare). Why: user.
+- D551 (2026-12-26) Optimizing as much as possible is the priority; order: cost per draw (F5.5ib5), moat reflection (F5.5ib3), drops with the mirror idle (F5.5ib4), hidden scenery measured (F5.5ib6). Why: user; the first one helps every map.
+- D552 (2026-12-26) F5.5ib5 is split: F5.5ib5a = our side (state preparation, lamp side vertices, lock, timers), F5.5ib5b = the engine's draw loop, with its own research. Why: user; the engine loop does not fit one conversation.
+- D553 (2026-12-26) The fine timers of the draw path (share scan, prepare stages, submit) run only with the test profile; the total and the drop recorder stay always on. Why: user; several clock reads per draw.
+- D554 (2026-12-26) F5.5ib5a automatic runs: save LowFPS only, 8-12 runs in groups, the user is told before each group. Why: user.
+- D555 (2026-12-26) Model vertices are made by us in SSE at the engine's own x87 precision (`[Debug] ModelVerts=1`), byte-equal, colors from the light memo. Why: the engine's light was computed and thrown away, 0.84 ms per frame.
+- D556 (2026-12-26) F5.5ib3 is split: F5.5ib3a = measure the moat mirror by part + simple cuts, F5.5ib3b = mirror world polygons in few large draws, if the measurement confirms the world is the cost. Why: user.
+- D557 (2026-12-26) F5.5ib3 automatic runs: save LowFPS only, 8-12 short runs in groups, the user is told before each group. Why: user.
+- D558 (2026-12-26) F5.5ib3 keeps the reflection image the same (D531 limit); simplifications (every other frame, fewer small far objects) only with numbers and the user's choice. Goal: the mirror pass at the moat at most half of the new baseline. Why: user.
+- D559 (2026-12-27) F5.5ib3b is split: F5.5ib3b1 = research, group count at the moat and proof in side images; F5.5ib3b2 = in place of the engine's draws, ms, play test. Why: user; too big for one conversation.
+- D560 (2026-12-27) F5.5ib3b1 stops after the group count if the estimated saving is under 0.5 ms per pass; next is then F5.5ib3c. Why: user.
+- D561 (2026-12-27) The translucent fans of the mirror are only researched in F5.5ib3b1, not drawn by us. Why: user; their order matters.
+- D562 (2026-12-27) F5.5ib3b2 is dropped by the rule of D560: estimated saving 0.26-0.53 ms, middle under 0.5. Why: 231 groups, not a few; a lightmap page array could reach ~0.65 but needs new shaders. [completes D556]
+- D563 (2026-12-27) The SSR is improved and tested now as a light reflection beside the planar one, before F5.5ib3c and the mirror props' batching; else back to the planar one and its cuts. Why: user; the cuts left save at most ~0.85 of ~2.6 ms, the SSR most of it. [reopens D335]
+- D564 (2026-12-27) Light reflection where the march finds nothing: the scene's colors at the screen border if the ray leaves over the scene, else a mirror image of the sky alone. Why: looking down and the borders were the faults of the first SSR (D310).
+- D565 (2026-12-27) The light reflection (SSR) does not replace the planar one: back to the planar reflection and its optimization, the SSR stays as `[Render] WaterMirror=2` and in key L. Why: user; much faster, but strange at some angles, objects pop in and out. [completes D563]
+- D566 (2026-12-27) F5.5ib3e is split: F5.5ib3e1 = floor, research and proof in side images, F5.5ib3e2 = in place of the engine's; it stops before the proof if floor + our world exceeds 1.5 ms per pass, next is then F5.5ib3c; translucent fans only researched. Why: user.
+- D567 (2026-12-27) F5.5ib3e2 is dropped by the rule of D566: the floor alone is ~1.6-1.8 ms (estimated from two sources), our world adds ~0.25-0.4. Why: most of the pass is not the opaque world (water_gpu.md). [completes D566]
+- D568 (2026-12-27) F5.5ib3c keeps one visible list per camera (`[Debug] VisSets`, on) although it saves only ~0.24 ms at the moat. Why: user; the image does not change and it also helps without water.
+- D569 (2026-12-27) A still water frame (.dtx) counts as water when its surface is translucent (flag 0x8). Why: one triangle of the bootcamp sea has it; opaque ones are walls of water volumes.
+- D570 (2026-12-27) A lamp behind a surface casts no lamp shadow on it. Why: the user's shot at the bootcamp tavern: its wall is 8 units thick, the world bias is 8 units plus 1.5 texels, so furniture inside shaded the outer face (Light180, 148 units behind it).
+- D571 (2026-12-27) The render thread gets a whole processor core (`[Debug] CoreGuard`, on), only from 6 cores up. Why: slowdown bursts fell in 4 runs and one user walk, no side effect seen; with fewer cores the other threads would miss it.
+- D572 (2026-12-28) F5.5ib6: skipping hidden scenery is dropped if its ceiling is under 0.5 ms per frame at moat and gate; three saves are run for this milestone only. Why: user; same limit as D560, the check names three views.
+- D573 (2026-12-28) F5.5ib7 (hidden models not drawn) is approved and split: F5.5ib7a = measure only, F5.5ib7b = models left out, with an off switch. Why: user; shadows and the mirror reuse the poses of drawn models, so the net gain must be known first. [completes D546]
+- D574 (2026-12-28) F5.5ib7 stops after ib7a if the net gain is under 0.5 ms at moat and gate, or if visible models are called hidden and it cannot be fixed; saves LowFPS and PerformanceHorrivel for this milestone only; a user walk only if the automatic walk fails. Why: user.
+- D575 (2026-12-28) F5.8b (outdoor doorway-like error) is dropped. Why: user, it no longer reproduces.
+- D576 (2026-12-28) A hidden model is still drawn when a shadow tile uses its pose or it moves in the mirror; a still one in the mirror keeps its last draw's data up to 8 frames; any is drawn at least every 16 frames. Why: shadows, mirror and the "seen" lists live from the game view's draws.
+- D577 (2026-12-28) F5.6j2d also covers furniture: the 8 lamp cubes go to the lamps that reach the nearest props with no wall between. Why: user; the big sky lamps held up to 5 of 8 places in the tavern. [refines D506]
+- D578 (2026-12-28) A lamp hidden from a character by a wall takes none of its 2 places. Why: user (F5.6j2d plan); the engine attaches lamps above the arena ceiling. [refines D497]
+- D579 (2026-12-28) See-through panes (invisible surfaces, translucent sky textures) stop no light, sun included; translucent fences, bars and windows still do. Why: the arena's force field cut every shadow; the rest keeps the approved sun shadows. [refines D179]
+- D580 (2026-12-28) The limit of 40 for a lamp shadow stays in F5.6j2d; weaker lamps (church windows, 37-39) are decided in F5.6j2e with images. Why: user.
+- D581 (2026-12-29) A lamp shadow never takes the floor or a wall under the map's ambient floor (D300's). Why: baked shadows under furniture lost the lamp twice (luma 40 -> 5). [refines D498]
+- D582 (2026-12-29) `ab_run.ps1` deletes its save backup after seeing the game folder equal to it; 959 old copies removed, 34 kept (every distinct old save). Why: user, disk full.
+- D583 (2026-12-29) F5.6j2e split: e1 shape (stripes, legs, wardrobe), e2 strength, 8-lamp limit and weak lamps, chosen by images. Why: user, one conversation each.
+- D584 (2026-12-29) The lamp world compare uses the receiver's plane per tap (`[Debug] LampShadowPlane`, on); lamp cube size stays 256 per face. Why: stripes gone at no measured cost; stool legs and rungs show at 256.
+- D585 (2026-12-29) Up to 96 units behind a prop a wall that stands before the prop does not cut its lamp shadow (`[Debug] LampShadowNear`); props the lamp sees no point of stay out of its cube. Why: user, stool backs floated on the floor. [refines D346]
+- D586 (2026-12-29) Lamps under a roof may cast a shadow stronger than their exact share, with a limit so it is never black; other lamps keep the exact share. Why: user, tavern shadows barely visible in the normal image. [refines D498, D581]
+- D587 (2026-12-29) More lamp cubes (16) only if they cost at most 0.3 ms per frame, else 8 better chosen. Why: user.
+- D588 (2026-12-31) Shadow strength under a roof: 2 x the share, down to 60% of the map's ambient (`[Render] LampShadowIndoor=200`, `LampShadowFloor=60`), at least 35% of the light left. Why: user, option D of four images.
+- D589 (2026-12-31) The limit of 40 for a lamp shadow and the 8 lamp cubes stay. Why: 30 changes next to nothing at the church; every lamp that lights something seen had a cube in both saves. [refines D580, D587]
+- D590 (2026-12-31) F5.6j3 dropped: fine lamp light on walls for good, flame flicker an idea for after 1.0; next is F6c. Why: user (optional extra, the shadows were the need). [refines D492, D495]
+- D591 (2026-12-31) No new effect before 1.0: F6c, F6d, then release. For 1.1: spell bolts that light their path (first), flame flicker, soft sprite edges, low soft fog. Why: user; subtle effects that suit the game's age. [refines D390, D476, D590]
+- D592 (2026-12-31) Lamp shadows are on in the shipped ini and belong to the launcher's `Shadows` row. Why: user, approved in play. [refines D475]
+- D593 (2026-12-31) Test keys work only with the test profile, `[Debug] TestKeys=1` or the key written in the ini; the package keeps the FPS counter (Num1) and the screenshot key (Num8). Why: user, a player could switch an effect off by accident.
+- D594 (2026-12-31) Desktop shortcut: asked once at the first launcher start, plain English dialog; no Galaxy shortcut there = offer to create ours; Galaxy re-made its own = ask again, with `Don't ask again`. Why: user. [refines D141, D468]
+- D595 (2026-12-31) Uninstall removes the mod and asks whether settings, map flags, map fog and screenshots go too; saves are never touched. Why: user. [refines D479]
+- D596 (2026-12-31) A crash leaves one zip (small dump, log, settings) in `mm9revival\crash_reports` and a message on how to send it; nothing is sent by itself; the symbols of every package are kept. Why: user, players can send crashes for study.
+- D597 (2026-12-31) Play goes through GOG Galaxy when Galaxy installed the game, so it counts the hours; the launcher brings the window to the front and offers a direct start after 60 s; `[Launcher] Galaxy=0` = always direct. Why: user, before F6d. [refines D140, D485]
+- D598 (2026-12-31) Defaults: `FovScale` 1.1 (16:9 ~105 x 73 deg) and mouse speed 0.00383 (`[Game] MouseSpeed`) in place of the factory 0.011991; a speed chosen in the options is kept, keys untouched. Why: user, after a Galaxy repair reset the controls. [refines D79]
+- D599 (2026-12-31) Mouse look takes all motion in the frame that reads it (`[Fixes] MouseLook=1`, 0 = stock). Why: user saw small jerks at a steady 180 fps; the engine spreads motion over a 16 ms clock.
+- D600 (2026-12-31) Default mouse speed 0.00297. Why: the user's own choice on the slider once no motion was lost (was 0.00383). [refines D598]
+- D601 (2026-12-31) F7.1 is split: F7.1a site, README, license, release notes, acceptance table; F7.1b `/release` 1.0.0 (no beta). The user cleans up the code before the repository goes public. Why: user.
+- D602 (2026-12-31) Our code is under the MIT license. Why: user.
+- D603 (2026-12-31) The site looks like the launcher (parchment, frame, title); screenshots and that art are the only game images in the repository. Why: user. [exception to R10, refines D9]
+- D604 (2026-12-31) Every visual change gets a before/after pair on the site, lossless source; the user takes the shots, the settings are switched by `tools/site_shots.ps1`. Why: user.
+- D605 (2026-12-31) README, site and notes: plain modder's voice, first person, no marketing. State the goal: better graphics, some gameplay, bug fixes, filling in what the early release left out, faithful to the original. Why: user.
+- D606 (2026-12-31) F5.6k before the site: rocks built as object models join the sun's smooth normals, and only rock smooths corners of nearly 90 deg; buildings, piers and bridges keep 60. Why: user, striped cliff in Site1. [refines D247, D249]
+- D607 (2026-12-31) Site pictures: Site3 is left out (gray sky); the Torchlight pair uses save Tocha with the light at the spell's own values, without the spell icon. Why: user.
+- D608 (2026-12-31) The site's original pictures have our map and loot changes off too (`LootIdentify`, `MapFog`, `MapZoom`), not only the renderer and light. Why: user, chest item shown in green in the original. [refines D604]
+- D609 (2026-12-31) Public texts are rougher and shorter: how a player would write it, captions of a few words, nothing gamers already know ("you need your own copy" is out). Why: user, the text was too polished. [refines D605]
+- D610 (2026-12-31) Model for public lists = the site's "Original bugs fixed" list: plain items with the concrete detail, ending in a period; no descriptive prose, no bare keywords. Why: user picked it. [refines D609]
+- D611 (2026-12-31) Site: Gameplay split in Map, Loot Screen, Saved Games, Mouse and Intro; inventory pair under Image Quality, Torchlight pair under the bugs; save list pair added. Why: user.
+- D612 (2026-12-31) The site page is approved (text, layout, pictures); it goes online with 1.0.0. Why: user.
+- D613 (2026-12-31) Uninstall moves the saves in slots over 9, with their minisaves, to `SaveGames\MM9Revival`; the launcher brings them back at the next install (a taken name gets " (2)"). If one cannot be moved, nothing is removed. Why: user; the stock Load Game crashes on them. [refines D595]
+- D614 (2026-12-31) F7.1b is one milestone: saves, code cleanup and release. Why: user. [refines D601]
+- D615 (2026-12-31) Cleanup before the repository goes public: shaders in their own file, unused functions out, only files of the mod in the repository. Why: user.
+- D616 (2026-12-31) No new acceptance session for 1.0.0: the user played the scenes while taking the site pictures, before the cleanup and the uninstaller change. Why: user.

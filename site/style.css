@@ -1,0 +1,118 @@
+/* The launcher's page: the game's parchment and frame, dark brown text, tabs over a double rule. */
+:root {
+  --ink: #3a1d0c;
+  --soft: #6a4322;
+  --line: #492010;
+  --teal: #77918f;
+  --red: #a85838;
+  --band: rgba(90, 50, 20, 0.15);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; padding: 20px 12px; background: #1c0e07; color: var(--ink);
+  font: 19px/1.55 "Alegreya", Georgia, serif;
+}
+.page {
+  max-width: 1240px; margin: 0 auto;
+  border-style: solid; border-width: 31px 53px 26px;
+  border-image: url("img/frame.webp") 31 53 26 53 / 31px 53px 26px 53px round;
+  background: #d0ae74 url("img/parchment.webp") padding-box;
+}
+img { display: block; max-width: 100%; height: auto; }
+[hidden] { display: none !important; }
+a { color: #7a2a12; }
+a:hover { color: var(--ink); }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid #7a2a12; outline-offset: 2px; }
+
+header {
+  height: clamp(110px, 17vw, 190px); display: grid; place-items: center;
+  background: radial-gradient(ellipse 40% 95%, rgba(10, 6, 3, 0.55), transparent), url("img/header.webp") center / cover;
+  border-bottom: 4px solid var(--red); box-shadow: 0 7px 0 var(--teal), 0 8px 0 var(--line), 0 12px 0 var(--red);
+  margin-bottom: 12px;
+}
+h1 { margin: 0; }
+h1 img { height: clamp(90px, 14vw, 160px); width: auto; }
+
+nav, h2, h3, .tabs, .play, footer, .pair i, .slide i, #viewer button { font-family: "Alegreya SC", Georgia, serif; }
+nav {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 26px; padding: 22px 40px 0; font-size: 21px; font-weight: 700;
+}
+nav a { color: var(--soft); text-decoration: none; }
+nav a:hover { color: var(--ink); text-decoration: underline; text-decoration-style: double; text-underline-offset: 6px; }
+.play {
+  display: inline-block; padding: 5px 24px 7px; font-weight: 700; font-size: 22px; text-decoration: none; color: var(--ink);
+  background: rgba(90, 50, 20, 0.16); border: 1px solid var(--line);
+  box-shadow: inset 0 0 0 2px var(--teal), inset 0 0 0 3px var(--red);
+}
+.play:hover { background: rgba(90, 50, 20, 0.3); }
+nav .play { margin-left: auto; }
+
+main { padding: 8px 40px 20px; }
+section { padding-top: 26px; }
+p, ul, ol { max-width: 760px; margin: 0 0 14px; }
+.lead { font-size: 23px; line-height: 1.45; }
+.get { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; margin-top: 22px; }
+h2 {
+  font-size: 32px; line-height: 1.2; margin: 0 0 14px; padding-bottom: 6px; font-weight: 700;
+  border-bottom: 4px double rgba(73, 32, 16, 0.5);
+}
+h3 { font-size: 24px; margin: 34px 0 4px; font-weight: 700; }
+li { margin-bottom: 6px; }
+code { font: 0.82em Consolas, "Cascadia Mono", monospace; background: var(--band); padding: 1px 5px; overflow-wrap: anywhere; }
+
+/* Before and after at the same height: 4:3 beside 16:9 */
+figure { margin: 20px 0 30px; }
+.shots { display: flex; gap: 10px; }
+.pair button {
+  position: relative; padding: 0; background: none; border: 1px solid var(--line);
+  box-shadow: 0 0 0 2px var(--teal), 0 0 0 3px var(--red); cursor: zoom-in; min-width: 0;
+}
+.pair .b { flex: 4 3 0; }
+.pair .a { flex: 5.3333 3 0; }
+.pair img { width: 100%; }
+.pair i, .slide i {
+  position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); padding: 0 10px 2px; font-style: normal; font-size: 16px;
+  color: #f6e6c2; background: rgba(28, 14, 7, 0.8); pointer-events: none;
+}
+figcaption { margin-top: 9px; font-size: 17px; color: var(--soft); }
+
+.slide > div { position: relative; max-width: 1100px; border: 1px solid var(--line); box-shadow: 0 0 0 2px var(--teal), 0 0 0 3px var(--red); }
+.slide .top { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--x)) 0 0); }
+.slide > div::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: var(--x); width: 2px; margin-left: -1px; background: #f6e6c2;
+  pointer-events: none;
+}
+.slide i { left: 0; transform: none; }
+.slide i.r { left: auto; right: 0; }
+.slide input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
+.slide > div:focus-within { outline: 3px solid #7a2a12; outline-offset: 4px; }
+
+.tabs { display: flex; flex-wrap: wrap; gap: 6px 26px; margin: 18px 0 14px; font-size: 21px; font-weight: 700; }
+.tabs button { background: none; border: 0; border-bottom: 4px double transparent; padding: 0 6px 2px; color: var(--soft); }
+.tabs button[aria-selected="true"] { color: var(--ink); border-color: var(--line); }
+
+footer {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; padding: 14px 40px 18px; color: var(--soft);
+}
+footer a { color: inherit; }
+
+#viewer { border: 0; padding: 0; background: none; max-width: 98vw; max-height: 98vh; color: #f6e6c2; }
+#viewer::backdrop { background: rgba(14, 7, 3, 0.94); }
+#viewer img { width: auto; height: calc(98vh - 56px); max-width: 98vw; object-fit: contain; margin: 0 auto; cursor: pointer; }
+#viewer div { display: flex; justify-content: center; gap: 24px; padding-top: 8px; font-size: 20px; }
+#viewer button { background: none; border: 0; border-bottom: 4px double transparent; opacity: 0.75; }
+#viewer button[aria-pressed="true"] { opacity: 1; border-color: currentColor; }
+
+@media (max-width: 760px) {
+  body { padding: 0; font-size: 18px; }
+  .page { border-width: 15px 20px 13px; border-image-width: 15px 20px 13px; }
+  main, nav, footer { padding-left: 14px; padding-right: 14px; }
+  nav { font-size: 18px; gap: 4px 16px; }
+  nav .play { margin-left: 0; font-size: 18px; }
+  .shots { flex-direction: column; }
+  .lead { font-size: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
