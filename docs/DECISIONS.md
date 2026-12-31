@@ -598,3 +598,6 @@ Format: `- D<n> (date) decision. Why. [supersedes D<m>]`
 - D614 (2026-12-31) F7.1b is one milestone: saves, code cleanup and release. Why: user. [refines D601]
 - D615 (2026-12-31) Cleanup before the repository goes public: shaders in their own file, unused functions out, only files of the mod in the repository. Why: user.
 - D616 (2026-12-31) No new acceptance session for 1.0.0: the user played the scenes while taking the site pictures, before the cleanup and the uninstaller change. Why: user.
+- D617 (2026-12-31) Day and night fog follow the clock, also while playing (`[Fixes] DayFog`): 12:xx is day, 0:xx night. Why: user, black fog at noon in Thjorgard; the game reads its 12-hour clock wrong.
+- D618 (2026-12-31) Under a clear sky the land is drawn up to 20000 (`[Render] DrawFar`); where fog covers the sky, only to the fog's end. Why: user, land popping in at the horizon.
+- D619 (2026-12-31) The outdoor shade stays as it is (`SunAmbient` 60). Why: user, the darkness was the wrong fog.

@@ -63,6 +63,7 @@
 #include "core/model_light.h"
 #include "core/lamp_light.h"
 #include "core/party_light.h"
+#include "core/day_fog.h"
 #include "core/rez.h"
 #include "core/frame_window.h"
 #include "core/fit_map.h"
@@ -818,6 +819,28 @@ void test_model_light_pair() {
       ++bad;
   }
   CHECK(bad == 0);
+}
+
+void test_day_fog() {
+  // Day fog from 5:00 to 16:59; the game took 12:xx for night and 0:xx for day.
+  namespace df = core::day_fog;
+  for (int h = 0; h < 24; ++h) {
+    const bool night = h < 5 || h > 16;
+    CHECK(df::is_night(h) == night);
+    CHECK(df::decide(true, true, false, h) == (night ? df::Switch::off : df::Switch::none));
+    CHECK(df::decide(false, true, false, h) == (night ? df::Switch::none : df::Switch::on));
+    CHECK(df::decide(true, false, true, h) == (night ? df::Switch::none : df::Switch::off));
+    CHECK(df::decide(false, false, true, h) == (night ? df::Switch::on : df::Switch::none));
+    CHECK(df::decide(true, false, false, h) == df::Switch::none);
+    CHECK(df::decide(false, false, false, h) == df::Switch::none);
+  }
+  CHECK(df::decide(true, true, false, -1) == df::Switch::none);
+  CHECK(df::far_z(4500, true, 4000, 0, 20000) == 4500);        // day fog hides the cut
+  CHECK(df::far_z(7500, true, 8000, 48, 20000) == 8000);       // cut before the fog ends
+  CHECK(df::far_z(6000, true, 4500, 100000, 20000) == 20000);  // night fog, clear sky
+  CHECK(df::far_z(6000, true, 15000, 1000, 20000) == 20000);   // clear weather
+  CHECK(df::far_z(1e6f, false, 5000, 0, 20000) == 1e6f);       // never nearer than the game
+  CHECK(df::far_z(6000, true, 4500, 100000, 0) == 6000);       // off
 }
 
 void test_party_light_state() {
@@ -3822,6 +3845,7 @@ int wmain(int argc, wchar_t** argv) {
   test_rock_normals();
   test_model_light_pair();
   test_lamp_light();
+  test_day_fog();
   test_party_light_state();
   test_party_light_math();
   test_lamp_view();

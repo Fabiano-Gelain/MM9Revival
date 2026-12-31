@@ -128,6 +128,7 @@ F<phase>.<n> = renderer and fixes, G = gameplay, T = tooling; D<n> = entry in [D
 - F5.6k (done) — Striped rocks in the sun (D606): rocks built as object models get smooth sun normals, rock corners up to ~90 deg smoothed. Check: core test of the rule, Site1/Site4 before and after, only rock pixels change, frametime.
 - F7.1a (done) — Site, README, license, notes (D601-D605, D608-D612): `site/` in the launcher's look with 11 before/after pairs, Pages workflow, notes 1.0.0, acceptance table. Check: site test ok, user approved the page.
 - F7.1b (done) — Release 1.0.0 (D601, D613-D615): saves over slot 9 set apart by the uninstaller and brought back by the launcher, code cleanup, package. Check: 1274 checks, 40 real saves away and back identical, package good; no game session on the final build (D616).
+- F7.2 (done) — Day and night fog, far distance (D617-D619): fog by the clock, clear sky drawn up to 20000. Check: core test, runs dayfog (day, night, change in play); play test pending (enter Thjorgard at 12:xx, Frosgard in clear weather).
 
 ## Next
 

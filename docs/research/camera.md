@@ -60,3 +60,10 @@ Status: partial (F0.4: path from game code to projection mapped; in-game values 
 - `0x10091f50` area / `0x10091f80` / `0x100920a0` / `0x10092140` | camera manager: letterbox on (0x100df7b0), back to full (0x100df7c0), bars animation clamped at the letterbox rect; all through 0x10090d60 (SetCameraRect x,y,w,h) then 0x10090e00 (fovY = fovX * h / w) (decompile, 2026-12-07)
 - Consequence: after any cutscene the camera rect is the stock 800x600 until a world load (0x10090eb0 uses the mode size 0x101733cc): the F4.4 bug (decompile, 2026-12-07)
 - F4.4 fix: both rects widened at cshell load (0,0,1067x600 and 0,100,1067x400); session 2: 5682 scenes all Hor+, 3277 of them letterbox bands, back to (0,0,1067,600) after the cutscene; play test: cutscene and the world after fine (log + play test, 2026-12-07)
+
+## Draw distance (FarZ)
+- WorldProperties FarZ 7500 on THJORGARD, terrain about 19000 x 20000 (wprops + wgeom, 2026-12-31)
+- The map's Fog objects set their own FarZ over it: 4500 day, 6000 night on THJORGARD, 5000 in the city (day_night.md "Day
+  and night fog") (wprops + autoexec.cfg, 2026-12-31)
+- `0x48b8a8` | far distance of every camera (cvar FarZ), loaded at `0x40f34e` into SceneDesc +0xbc; ours raises it there
+  (disassembly + run dayfog/night_far, 2026-12-31)

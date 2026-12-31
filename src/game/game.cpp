@@ -16,6 +16,7 @@
 #include "core/meters.h"
 #include "core/pe.h"
 #include "game/dark_models.h"
+#include "game/day_fog.h"
 #include "game/ddraw_meter.h"
 #include "game/load_anim.h"
 #include "game/auto_load.h"
@@ -394,6 +395,8 @@ void attach(HMODULE self) {
   mm9r::rain_state::install();
   // Torchlight around the party (F5.6d3, D395-D397): spell state from the client party (`party_light` meter).
   mm9r::party_light::install();
+  // Day and night fog by the clock, far distance under a clear sky ([Fixes] DayFog, [Render] DrawFar).
+  mm9r::day_fog::install();
   // Items of the loot screen and who could identify them (G3a, docs/research/items.md): `items` meter, reads only.
   mm9r::item_meter::install();
   mm9r::loot_identify::install();

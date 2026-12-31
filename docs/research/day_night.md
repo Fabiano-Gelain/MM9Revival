@@ -236,3 +236,30 @@ tint is not named).
   moss). Fix: light pass = lightmap in stage 0 only (core sun_light_pass); after it the lit hills keep their texture
   (shots f55d_ac_yellow gog/gpu vs f55d_ae_fix, 2026-12-14). Not the GS normals: WorldNormalGpu 0 and 1 gave equal
   shots (f55d_ac_yellow cpu/gpu). It showed from D288 on (before, STURMFORD kept the previous world's sun: ours off)
+
+## Dark shade on THJORGARD (user, save DarknessDraw)
+- Terrain vertex light, percentiles 5/50/95: THJORGARD 60/91/170, GUBERLAND 100/173/253, STURMFORD 88/154/198, DRANGHEIM
+  109/215/255, YORWICK 50/117/182, THRONHEIM 100/100/100, FROSGARD 80/80/155 (wgeom vertex colors, 2026-12-31)
+- Same camera, 13:34: ground mean 38 as shipped, 38 with LampShadows=0 (lamp rule D588 not the cause), 54 with
+  SunAmbient=100 (runs darkdraw/base, nolamp, amb100, 2026-12-31)
+
+## Day and night fog (WeatherMan)
+- THJORGARD Fog0 (day): gray 127, FarZ 4500, fog 25..4000, sky fog 0..25; Fog1 (night): black, FarZ 6000, fog 25..4500, no
+  sky fog (wprops, 2026-12-31)
+- `0x10087820` | object.lto: night = "PM and 12-hour clock >= 5" or "AM and < 5": 12:00-12:59 counts as night, 0:00-0:59 as
+  day; `0x10056160` gives 12 for both (decompile, 2026-12-31)
+- `0x100098e0` | its only caller, run after a world starts (`0x100d1360`) and on one client message (`0x100d1970`, ? which);
+  the 12 -> 13 h change did not correct the user's fog (disassembly + session log, 2026-12-31)
+- `0x10009b70` | manager step, every server update; ours checks the clock there 4 times a second (`day_fog`) (disassembly +
+  run dayfog/live: day fog at 13 h, then night fog at the forced hour 20, 2026-12-31)
+- User session: THJORGARD entered at 12:23, clear sky and black distance until 13:32, FarZ 6000 saved; the save loaded at
+  13:34 has gray fog in stock and ours (log, autoexec.cfg, run darkdraw/stock, 2026-12-31)
+- Day fog objects on DRANGHEIM, THJORGARD, their cities, THEARENA, TRAININGHALL; GUBERLAND, STURMFORD,
+  THRONHEIM, YORWICK, AFTERWORLD have none but EnableFog 1 in WorldProperties (wprops, 2026-12-31)
+- FROSGARD, LINDISFARNE: Sequence 1, StartOn 0; Fog1 = fog 8000..15000 with FarZ 6000: clear air with a bare cut at 6000
+  (wprops, 2026-12-31)
+- FarZ 12000 alone under the day fog changes nothing in the image: the fog ends at 4000 (run darkdraw/far12, 2026-12-31)
+- The night fog forced by day gives the user's picture: clear sky, black land, holes in the horizon at 6000; with far 20000
+  no holes; engine scene 2.0 -> 2.5 ms, our draw path 0.65 -> 0.91 ms (runs dayfog/night_stock, night_far; user: "this was
+  the bug", 2026-12-31)
+- ? Entering a map at 12:xx in the game itself not repeated with the fix (2026-12-31)
