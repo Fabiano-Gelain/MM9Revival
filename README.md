@@ -69,8 +69,9 @@ the water waves, were created from scratch using a new Direct3D 11 renderer.
 - Dead monsters standing up and making their death sound again after loading a save.
 - Torchlight giving no light. It now lights the area around the party.
 - Characters and objects in dark places lit by lamps on the other side of a wall.
-- Black fog and pitch dark land in the middle of the day on some maps, when you got there between 12:00 and 12:59.
-- Holes in the horizon and land popping in on outdoor maps with a clear sky.
+- Black fog at noon on some maps (it happened in Thjorgard). The game took 12 PM for night.
+- Fog not changing from day to night while you play.
+- Holes in the horizon when the sky is clear. The land is now drawn farther.
 
 ## Launcher
 
