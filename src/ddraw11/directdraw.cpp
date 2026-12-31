@@ -165,12 +165,14 @@ STDMETHODIMP DirectDraw::SetCooperativeLevel(HWND wnd, DWORD flags) {
   return DD_OK;
 }
 
+// A 16-bit mode is accepted (BitDepth 16 in the game's settings) but the screen stays 32-bit, and so does everything
+// that takes its format from the screen: the engine writes 32-bit pixels into its surfaces once the back buffer is
+// 32-bit, and a 16-bit surface was overrun at startup (D622).
 STDMETHODIMP DirectDraw::SetDisplayMode(DWORD w, DWORD h, DWORD bpp, DWORD refresh, DWORD) {
   Guard g;
   if (bpp != 16 && bpp != 32) return DDERR_INVALIDMODE;
   mode_w_ = static_cast<int>(w);
   mode_h_ = static_cast<int>(h);
-  mode_bpp_ = static_cast<int>(bpp);
   CORE_LOG("render11: SetDisplayMode %lux%lux%lu %lu Hz (shown fitted in the output window)", w, h, bpp, refresh);
   if ((coop_ & DDSCL_FULLSCREEN) && wnd_) {
     gpu_->set_window(wnd_);
@@ -192,7 +194,7 @@ void DirectDraw::end_display_mode() {
 
 STDMETHODIMP DirectDraw::RestoreDisplayMode() {
   Guard g;
-  mode_w_ = mode_h_ = mode_bpp_ = 0;
+  mode_w_ = mode_h_ = 0;
   end_display_mode();
   return DD_OK;
 }
@@ -201,17 +203,16 @@ STDMETHODIMP DirectDraw::GetDisplayMode(DDSURFACEDESC2* d) {
   Guard g;
   if (!fill_ok(d)) return DDERR_INVALIDPARAMS;
   std::memset(reinterpret_cast<char*>(d) + 4, 0, sizeof(*d) - 4);
-  int w = mode_w_, h = mode_h_, bpp = mode_bpp_;
+  int w = mode_w_, h = mode_h_;
   if (!w) {
     w = GetSystemMetrics(SM_CXSCREEN);
     h = GetSystemMetrics(SM_CYSCREEN);
-    bpp = 32;
   }
   d->dwFlags = DDSD_WIDTH | DDSD_HEIGHT | DDSD_PITCH | DDSD_PIXELFORMAT | DDSD_REFRESHRATE;
   d->dwWidth = static_cast<DWORD>(w);
   d->dwHeight = static_cast<DWORD>(h);
-  d->lPitch = w * bpp / 8;
-  to_ddpf(bpp == 16 ? Fmt::r5g6b5 : Fmt::x8r8g8b8, &d->ddpfPixelFormat);
+  d->lPitch = w * 4;
+  to_ddpf(Fmt::x8r8g8b8, &d->ddpfPixelFormat);
   return DD_OK;
 }
 
@@ -346,8 +347,6 @@ STDMETHODIMP DirectDraw::CreateSurface(DDSURFACEDESC2* d, IDirectDrawSurface7** 
                     pf.dwRGBAlphaBitMask);
       return DDERR_INVALIDPIXELFORMAT;
     }
-  } else if (mode_bpp_ == 16) {
-    f = Fmt::r5g6b5;
   }
   if (caps.dwCaps & DDSCAPS_3DDEVICE) unsupported("DirectDraw::CreateSurface(offscreen 3D render target)");
   const bool managed = (caps.dwCaps2 & (DDSCAPS2_TEXTUREMANAGE | DDSCAPS2_D3DTEXTUREMANAGE)) != 0;

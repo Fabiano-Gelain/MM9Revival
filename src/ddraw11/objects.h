@@ -268,7 +268,7 @@ class DirectDraw final : public IDirectDraw7 {
   HWND wnd_ = nullptr;
   HWND display_wnd_ = nullptr;  // set while a fullscreen display mode is active (on_display_mode called)
   DWORD coop_ = 0;
-  int mode_w_ = 0, mode_h_ = 0, mode_bpp_ = 0;
+  int mode_w_ = 0, mode_h_ = 0;
 };
 
 class Direct3D final : public IDirect3D7 {

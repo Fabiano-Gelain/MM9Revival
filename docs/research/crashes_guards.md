@@ -130,3 +130,11 @@ Subsystem: every known crash site and the guard that covers it. Meters: Windows 
 - No other thread of ours takes the lock without a key press (hotkeys are the only ones; none pressed); ? (a) a game
   thread called the renderer at that moment (owner = its id) or (b) a lost wakeup of the copied CRITICAL_SECTION (owner
   0 with waiters): the lock line of the next hang tells
+
+## Startup crash with BitDepth 16 (GitHub issue 1, mod 1.0.0)
+- Report: black screen, access violation in ntdll heap allocation called from our Surface constructor, 1.7 s after start; the heap was already damaged (player crash report, 2026-12-31)
+- The game was set to 16-bit color: the log has SetDisplayMode 1067x600x16; our own runs always had x32 (player log, 2026-12-31)
+- Damaged memory holds ART\MISC\CURSOR.PCX (11x19) as 32-bit pixels at a row pitch of 24 bytes; its last row runs past the end of a 16-bit surface (only match among 2,748 pictures; dump, 2026-12-31)
+- Cause: primary and back buffer were always 32-bit, but a surface made without a pixel format was 16-bit in a 16-bit mode; the engine writes the back buffer's format (code + dump, 2026-12-31)
+- Fix: a 16-bit mode is accepted, every format taken from the screen is 32-bit (D622); ddraw11_tests "16-bit mode" fails with the old format, passes with the fix (2026-12-31)
+- Game run with BitDepth and screendepth 16 on the 1.0.2 build: SetDisplayMode 1067x600x16, save DarknessDraw loaded, 320 frames, exit 0, log clean (log, 2026-12-31)

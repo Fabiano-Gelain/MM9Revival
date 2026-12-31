@@ -91,6 +91,7 @@ add_library(dinput SHARED
   src/game/rain_state.cpp
   src/game/party_light.cpp
   src/game/day_fog.cpp
+  src/game/loot_bags.cpp
   src/game/item_meter.cpp
   src/game/loot_identify.cpp
   src/game/frame_cap.cpp

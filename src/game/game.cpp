@@ -17,6 +17,7 @@
 #include "core/pe.h"
 #include "game/dark_models.h"
 #include "game/day_fog.h"
+#include "game/loot_bags.h"
 #include "game/ddraw_meter.h"
 #include "game/load_anim.h"
 #include "game/auto_load.h"
@@ -397,6 +398,8 @@ void attach(HMODULE self) {
   mm9r::party_light::install();
   // Day and night fog by the clock, far distance under a clear sky ([Fixes] DayFog, [Render] DrawFar).
   mm9r::day_fog::install();
+  // Loot bags stay until taken and show in half a second ([Fixes] LootBags).
+  mm9r::loot_bags::install();
   // Items of the loot screen and who could identify them (G3a, docs/research/items.md): `items` meter, reads only.
   mm9r::item_meter::install();
   mm9r::loot_identify::install();

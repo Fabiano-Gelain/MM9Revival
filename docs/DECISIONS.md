@@ -601,3 +601,6 @@ Format: `- D<n> (date) decision. Why. [supersedes D<m>]`
 - D617 (2026-12-31) Day and night fog follow the clock, also while playing (`[Fixes] DayFog`): 12:xx is day, 0:xx night. Why: user, black fog at noon in Thjorgard; the game reads its 12-hour clock wrong.
 - D618 (2026-12-31) Under a clear sky the land is drawn up to 20000 (`[Render] DrawFar`); where fog covers the sky, only to the fog's end. Why: user, land popping in at the horizon.
 - D619 (2026-12-31) The outdoor shade stays as it is (`SunAmbient` 60). Why: user, the darkness was the wrong fog.
+- D620 (2026-12-31) Loot bags of killed enemies stay until taken, also when the enemy dies far away, and show in 0.5 s at any frame rate (`[Fixes] LootBags`). Why: user; the game deletes a bag 960 units away.
+- D621 (2026-12-31) The day and night fog blend over the hours the game blends its light (5 to 6, 17 to 18), with a warm haze halfway (`[Render] TwilightGlow`). Why: user, the swap was too sudden and these hours should look different.
+- D622 (2026-12-31) With BitDepth 16 the mod still draws in 32-bit: the mode is accepted, all formats taken from the screen are 32-bit. Why: GitHub issue 1, startup crash from mixed 16-bit surfaces and a 32-bit screen.

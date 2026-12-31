@@ -263,3 +263,18 @@ tint is not named).
   no holes; engine scene 2.0 -> 2.5 ms, our draw path 0.65 -> 0.91 ms (runs dayfog/night_stock, night_far; user: "this was
   the bug", 2026-12-31)
 - ? Entering a map at 12:xx in the game itself not repeated with the fix (2026-12-31)
+- User: the change from night to day fog in play is too sudden (seen in game, 2026-12-31)
+- `0x10083bd0` | object.lto: Fog object sends its values to the client (message 0x82); at once = TransitionTime 0.001 (decompile, 2026-12-31)
+- `0x10083720` | cshell: takes them; only FogNearZ and the two sky fog distances move over TransitionTime, color, FogFarZ and FarZ jump; TransitionTime
+  is 0 on the maps with a day and a night fog, so the game's own transition is no help (decompile + wprops, 2026-12-31)
+- `0x10005ec0` | d3d.ren: copies every console variable into its global in each scene (from 0x1000248a), then `0x10017220` sends the fog to
+  the device: ours sets the blended fog between the two (decompile, 2026-12-31)
+- `0x100092b0` | d3d.ren: sky fog alpha linear in the depth of the sky polygon; start = -cover x 1e6, end = start + 1e6 gives the whole sky the
+  same cover (disassembly + unit test, 2026-12-31)
+- `0x100d8ec0` | object.lto (name, class) -> object; Fog +0x474 on, +0x47c FogFarZ, +0x480 FogNearZ, +0x484/+0x488 sky fog, +0x490 color 0..255;
+  weather +0x484 FogOn name, +0x488 FogOff name (decompile, 2026-12-31)
+- Clocks: raw seconds +0x30, minutes +0x34, hour +0x38, same layout in cshell and object.lto (decompile 0x10055d80, 2026-12-31)
+- First pictures at 17:10, 17:30, 17:50, 5:10, 5:30, 5:50 (DarknessDraw): sky and land blend without a cut; at 17:50 the orange far hills
+  glowed under a black sky (runs tw, 2026-12-31)
+- Second try, haze peak at 2/3 day and sky cover w * (2 - w): no glow at 17:50, but the clouds are gone at 17:10 and 5:50 and 17:30 is dull
+  (runs tw2, 2026-12-31). Kept: the first look, its warm haze faded out only in the dark half (user, 2026-12-31)

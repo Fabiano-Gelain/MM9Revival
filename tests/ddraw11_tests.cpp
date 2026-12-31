@@ -519,6 +519,48 @@ void test_second_object_same_window() {
 
 // Presentation options (D48, D49): vsync on (default) and off (tearing where supported), overlay on: the
 // swap chain is made with the frame-latency object, every present succeeds, the counter text is drawn.
+// BitDepth 16 in the game's settings: screen, back buffer and a surface made without a format must agree (D622).
+void test_16bit_mode() {
+  ddraw11::Options opt;
+  opt.warp = true;
+  IDirectDraw7* dd = nullptr;
+  if (FAILED(ddraw11::create(opt, IID_IDirectDraw7, reinterpret_cast<void**>(&dd))) || !dd) {
+    check(false, "16-bit mode: DirectDraw created");
+    return;
+  }
+  dd->SetCooperativeLevel(nullptr, DDSCL_NORMAL);
+  check(SUCCEEDED(dd->SetDisplayMode(800, 600, 16, 0, 0)), "16-bit mode accepted");
+  DDSURFACEDESC2 mode = {};
+  mode.dwSize = sizeof(mode);
+  dd->GetDisplayMode(&mode);
+  IDirectDrawSurface7* prim = nullptr;
+  IDirectDrawSurface7* back = nullptr;
+  if (make_flip_chain(dd, &prim)) prim->EnumAttachedSurfaces(&back, first_back);
+  DDPIXELFORMAT bf = {};
+  bf.dwSize = sizeof(bf);
+  if (back) back->GetPixelFormat(&bf);
+  DDSURFACEDESC2 d = {};  // the engine's cursor picture, 11x19, no pixel format given
+  d.dwSize = sizeof(d);
+  d.dwFlags = DDSD_CAPS | DDSD_WIDTH | DDSD_HEIGHT;
+  d.dwWidth = 11;
+  d.dwHeight = 19;
+  d.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN | DDSCAPS_SYSTEMMEMORY;
+  IDirectDrawSurface7* s = nullptr;
+  dd->CreateSurface(&d, &s, nullptr);
+  DDSURFACEDESC2 l = {};
+  l.dwSize = sizeof(l);
+  const bool locked = s && SUCCEEDED(s->Lock(nullptr, &l, DDLOCK_WAIT, nullptr));
+  check(locked && back && l.ddpfPixelFormat.dwRGBBitCount == bf.dwRGBBitCount && l.lPitch >= 11 * 4,
+        "16-bit mode: a surface without a format has the back buffer's format");
+  check(mode.ddpfPixelFormat.dwRGBBitCount == bf.dwRGBBitCount && mode.lPitch == 800 * 4,
+        "16-bit mode: GetDisplayMode reports the back buffer's format");
+  if (locked) s->Unlock(nullptr);
+  if (s) s->Release();
+  if (back) back->Release();
+  if (prim) prim->Release();
+  dd->Release();
+}
+
 void test_present_modes() {
   HWND wnd = CreateWindowExW(0, L"STATIC", L"ddraw11_tests present", WS_POPUP, 0, 0, 160, 120, nullptr, nullptr,
                              nullptr, nullptr);
@@ -5390,6 +5432,7 @@ int main(int argc, char** argv) {
   check(g_end_wnd == wnd && g_end_calls == 1, "on_display_end once when the DirectDraw object is released");
   if (wnd) DestroyWindow(wnd);
   test_second_object_same_window();
+  test_16bit_mode();
   test_present_modes();
   test_scaled(2.0f);
   test_scaled(2.4f);

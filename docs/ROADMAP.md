@@ -129,6 +129,8 @@ F<phase>.<n> = renderer and fixes, G = gameplay, T = tooling; D<n> = entry in [D
 - F7.1a (done) — Site, README, license, notes (D601-D605, D608-D612): `site/` in the launcher's look with 11 before/after pairs, Pages workflow, notes 1.0.0, acceptance table. Check: site test ok, user approved the page.
 - F7.1b (done) — Release 1.0.0 (D601, D613-D615): saves over slot 9 set apart by the uninstaller and brought back by the launcher, code cleanup, package. Check: 1274 checks, 40 real saves away and back identical, package good; no game session on the final build (D616).
 - F7.2 (done) — Day and night fog, far distance (D617-D619): fog by the clock, clear sky drawn up to 20000. Check: core test, runs dayfog (day, night, change in play); play test good; released as 1.0.1.
+- F7.3 (done) — Loot bags stay until taken, shown in 0.5 s (D620). Check: fade unit test 30-1000 fps; play tests good: 2 far kills kept their bag, shown in 485-500 ms, 178 fps.
+- F7.4 (done) — Dawn and dusk haze (D621), startup crash with 16-bit color (D622, GitHub issue 1), release 1.0.2. Check: core test, 12 runs by hour, user approved the look; 16-bit test fails before and passes after the fix.
 
 ## Next
 

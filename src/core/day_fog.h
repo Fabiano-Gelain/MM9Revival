@@ -28,4 +28,47 @@ constexpr float far_z(float game_far, bool fog_on, float fog_end, float sky_fog_
   return want > game_far ? want : game_far;
 }
 
+// Dawn (5:00 to 6:00) and dusk (17:00 to 18:00): the game blends its light over these hours but swaps the two fogs at
+// once. Share of the day fog, 0..1.
+constexpr float day_weight(int hour, int minute, int second) {
+  if (hour != 5 && hour != 17) return hour > 5 && hour < 17 ? 1.0f : 0.0f;
+  const float t = (float(minute) * 60.0f + float(second)) / 3600.0f;
+  const float in = t < 0 ? 0.0f : t > 1 ? 1.0f : t;
+  return hour == 5 ? in : 1.0f - in;
+}
+
+struct Fog {
+  float start = 0, end = 0, sky_start = 0, sky_end = 0;
+  float rgb[3] = {};  // 0..255
+};
+
+// Color of the haze halfway through, and how much of it is mixed in there. In the dark half it fades sooner:
+// far land in a warm haze seems to glow under a black sky.
+struct Glow {
+  float rgb[3];
+  float amount;
+};
+constexpr Glow kDawn = {{150.0f, 104.0f, 104.0f}, 0.65f};
+constexpr Glow kDusk = {{172.0f, 98.0f, 58.0f}, 0.7f};
+
+// Fog at day share w. The sky fog goes by the sky polygons' depth, which says nothing about how covered the sky looks:
+// a range far longer than any depth gives the whole sky the same cover instead.
+constexpr float kSkyRange = 1.0e6f;
+constexpr Fog blend(const Fog& night, const Fog& day, float w, const Glow* glow) {
+  Fog f;
+  f.start = night.start + (day.start - night.start) * w;
+  f.end = night.end + (day.end - night.end) * w;
+  const float cover = (day.sky_start < kSkyClear ? w : 0.0f) + (night.sky_start < kSkyClear ? 1.0f - w : 0.0f);
+  f.sky_start = -cover * kSkyRange;
+  f.sky_end = f.sky_start + kSkyRange;
+  const float n = w < 0.5f ? 2.0f * w : 1.0f;
+  const float dark = n * n * (3.0f - 2.0f * n);
+  const float g = glow ? glow->amount * 4.0f * w * (1.0f - w) * dark : 0.0f;
+  for (int i = 0; i < 3; ++i) {
+    const float c = night.rgb[i] + (day.rgb[i] - night.rgb[i]) * w;
+    f.rgb[i] = c + (glow ? (glow->rgb[i] - c) * g : 0.0f);
+  }
+  return f;
+}
+
 }  // namespace core::day_fog

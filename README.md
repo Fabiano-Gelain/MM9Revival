@@ -8,7 +8,7 @@ complete part of what was not delivered, without drastically changing the art st
 Many effects use the game's own engine, like the water reflections and the lamp lights. Others, like the shadows and
 the water waves, were created from scratch using a new Direct3D 11 renderer.
 
-[Download 1.0.1](https://github.com/Fabiano-Gelain/MM9Revival/releases/latest)
+[Download 1.0.2](https://github.com/Fabiano-Gelain/MM9Revival/releases/latest)
 
 [Screenshots](https://fabiano-gelain.github.io/MM9Revival/)
 
@@ -26,6 +26,7 @@ the water waves, were created from scratch using a new Direct3D 11 renderer.
 - Indoor shadows from the lamps, for characters and furniture.
 - Sunlight on outdoor maps that had none.
 - Softer light on characters.
+- Fog that fades between day and night, with a warm haze at dawn and dusk.
 
 ### Image Quality
 
@@ -72,6 +73,8 @@ the water waves, were created from scratch using a new Direct3D 11 renderer.
 - Black fog at noon on some maps (it happened in Thjorgard). The game took 12 PM for night.
 - Fog not changing from day to night while you play.
 - Holes in the horizon when the sky is clear. The land is now drawn farther.
+- Loot bags disappearing when you killed an enemy far away or walked off. They stay until you take the loot, and show
+  up faster.
 
 ## Launcher
 
@@ -82,7 +85,7 @@ The launcher has the main options. The others are in `mm9revival\mm9revival.ini`
 Made for the English GOG version with the [TELP](https://telp.org/mm9/patches/ptchintro.html) 1.3 patch, on Windows 10
 or 11. Other versions were not tested.
 
-1. Download `MM9Revival-1.0.1.zip` from the
+1. Download `MM9Revival-1.0.2.zip` from the
    [releases page](https://github.com/Fabiano-Gelain/MM9Revival/releases/latest).
 2. Extract it into the game folder (where `lithtech.exe` is).
 3. Run `MM9Revival.exe`.

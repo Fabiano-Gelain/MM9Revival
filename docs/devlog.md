@@ -273,3 +273,7 @@ Format: `- **F<p>.<n> — title** (date). Finding with numbers.` Max 2 lines per
   A half move first left a save without its body: now undone at once. 1274 checks; final build not seen in the game (D616).
 - **F7.2 — Day and night fog, far distance** (2026-12-31). The game took 12:xx for night: black fog under a clear sky until the next load, holes in the horizon at 6000. Fog now follows the clock,
   clear sky drawn to 20000 (+0.5 ms engine scene, +0.3 ms draw path at DarknessDraw); 1274 checks, play test good, released as 1.0.1 (day_night.md, D617-D619).
+- **F7.3 — Loot bags** (2026-12-31). The game deletes a dropped bag, content included, once the player is 960 units away; a far kill lost its loot unseen. Bags now stay; fade-in 0.5 s
+  at any frame rate (was 3.7 s at 180 fps). Play tests good: bag still there after walking away, 2 far kills kept theirs, shown in 485-500 ms (items.md, D620).
+- **F7.4 — Dawn and dusk, 16-bit crash, 1.0.2** (2026-12-31). The two fogs blend over an hour with a warm haze, faded out in the dark half (D621). First player report: black screen at start,
+  game set to BitDepth 16: surfaces without a format were 16-bit while the screen was 32-bit, heap overrun by the cursor picture; now all 32-bit (crashes_guards.md, D622). 1277 checks.

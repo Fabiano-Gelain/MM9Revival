@@ -64,6 +64,7 @@
 #include "core/lamp_light.h"
 #include "core/party_light.h"
 #include "core/day_fog.h"
+#include "core/loot_fade.h"
 #include "core/rez.h"
 #include "core/frame_window.h"
 #include "core/fit_map.h"
@@ -819,6 +820,51 @@ void test_model_light_pair() {
       ++bad;
   }
   CHECK(bad == 0);
+}
+
+void test_twilight_fog() {
+  namespace df = core::day_fog;
+  CHECK(df::day_weight(4, 59, 59) == 0 && df::day_weight(5, 0, 0) == 0 && df::day_weight(5, 30, 0) == 0.5f);
+  CHECK(df::day_weight(6, 0, 0) == 1 && df::day_weight(12, 0, 0) == 1 && df::day_weight(17, 0, 0) == 1);
+  CHECK(df::day_weight(17, 45, 0) == 0.25f && df::day_weight(18, 0, 0) == 0 && df::day_weight(0, 30, 0) == 0);
+  const df::Fog day{25, 4000, 0, 25, {127, 127, 127}}, night{25, 4500, 100000, 100000, {0, 0, 0}};
+  // Cover of the sky at any depth, as d3d.ren 0x100092b0 works it out.
+  const auto cover = [](const df::Fog& f, float z) { return (z - f.sky_start) / (f.sky_end - f.sky_start); };
+  float last_end = 4500, last_cover = 0, last_rgb = 0;
+  for (int i = 0; i <= 600; ++i) {
+    const float w = i / 600.0f;
+    const df::Fog f = df::blend(night, day, w, &df::kDusk);
+    CHECK(std::fabs(cover(f, 10) - w) < 0.01f && std::fabs(cover(f, 5000) - w) < 0.01f);
+    CHECK(std::fabs(f.end - last_end) < 2 && std::fabs(cover(f, 10) - last_cover) < 0.02f);
+    CHECK(std::fabs(f.rgb[0] - last_rgb) < 2);  // no jump of the color
+    CHECK(f.rgb[0] >= 0 && f.rgb[0] <= 255 && f.rgb[0] >= f.rgb[2]);
+    last_end = f.end, last_cover = cover(f, 10), last_rgb = f.rgb[0];
+  }
+  // Close to the night the far land is nearly dark again.
+  CHECK(df::blend(night, day, 1.0f / 6, &df::kDusk).rgb[0] < 45);
+  // Both ends are the map's own fogs.
+  CHECK(df::blend(night, day, 0, &df::kDawn).rgb[0] == 0 && df::blend(night, day, 1, &df::kDawn).rgb[0] == 127);
+  CHECK(df::blend(night, day, 0, nullptr).end == 4500 && df::blend(night, day, 1, nullptr).end == 4000);
+}
+
+void test_loot_fade() {
+  // The engine's countdown and the game's own step * 0.5 around ours: half a second at any frame rate.
+  namespace lf = core::loot_fade;
+  for (float fps : {30.0f, 60.0f, 100.0f, 144.0f, 180.0f, 240.0f, 500.0f, 1000.0f}) {
+    const float step = 1.0f / fps;
+    float alpha = 0, wait = 0.01f, time = 0;
+    while (alpha < 1.0f && time < 10.0f) {
+      time += step;
+      wait -= step;
+      if (wait > 1e-5f) continue;
+      const float before = lf::before_update(alpha, step);
+      CHECK(before >= alpha && before <= 1.0f);
+      alpha = before + step * 0.5f;
+      wait = 0.01f;
+    }
+    CHECK(time > 0.45f && time < 0.56f);
+  }
+  CHECK(lf::before_update(0.3f, 0.0f) == 0.3f);  // paused
 }
 
 void test_day_fog() {
@@ -3846,6 +3892,8 @@ int wmain(int argc, wchar_t** argv) {
   test_model_light_pair();
   test_lamp_light();
   test_day_fog();
+  test_loot_fade();
+  test_twilight_fog();
   test_party_light_state();
   test_party_light_math();
   test_lamp_view();
