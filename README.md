@@ -8,7 +8,7 @@ complete part of what was not delivered, without drastically changing the art st
 Many effects use the game's own engine, like the water reflections and the lamp lights. Others, like the shadows and
 the water waves, were created from scratch using a new Direct3D 11 renderer.
 
-Download: [releases page](https://github.com/Fabiano-Gelain/MM9Revival/releases/latest). Pictures:
+Download: [releases page](https://github.com/Fabiano-Gelain/MM9Revival/releases/latest). Screenshots:
 [site](https://fabiano-gelain.github.io/MM9Revival/).
 
 ## Features
