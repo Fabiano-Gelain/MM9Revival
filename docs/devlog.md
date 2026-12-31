@@ -272,4 +272,4 @@ Format: `- **F<p>.<n> — title** (date). Finding with numbers.` Max 2 lines per
 - **F7.1b — Release 1.0.0** (2026-12-31). Uninstall sets saves over slot 9 apart (987 files of a 40-save copy, back identical) and stops whole if one is in use; device.cpp 5947 -> ~4260 lines (shaders in device_hlsl.h).
   A half move first left a save without its body: now undone at once. 1274 checks; final build not seen in the game (D616).
 - **F7.2 — Day and night fog, far distance** (2026-12-31). The game took 12:xx for night: black fog under a clear sky until the next load, holes in the horizon at 6000. Fog now follows the clock,
-  clear sky drawn to 20000 (+0.5 ms engine scene, +0.3 ms draw path at DarknessDraw); all checks pass, play test pending (day_night.md, D617-D619).
+  clear sky drawn to 20000 (+0.5 ms engine scene, +0.3 ms draw path at DarknessDraw); 1274 checks, play test good, released as 1.0.1 (day_night.md, D617-D619).

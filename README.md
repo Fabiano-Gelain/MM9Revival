@@ -8,7 +8,7 @@ complete part of what was not delivered, without drastically changing the art st
 Many effects use the game's own engine, like the water reflections and the lamp lights. Others, like the shadows and
 the water waves, were created from scratch using a new Direct3D 11 renderer.
 
-[Download 1.0.0](https://github.com/Fabiano-Gelain/MM9Revival/releases/latest)
+[Download 1.0.1](https://github.com/Fabiano-Gelain/MM9Revival/releases/latest)
 
 [Screenshots](https://fabiano-gelain.github.io/MM9Revival/)
 
@@ -69,6 +69,8 @@ the water waves, were created from scratch using a new Direct3D 11 renderer.
 - Dead monsters standing up and making their death sound again after loading a save.
 - Torchlight giving no light. It now lights the area around the party.
 - Characters and objects in dark places lit by lamps on the other side of a wall.
+- Black fog and pitch dark land in the middle of the day on some maps, when you got there between 12:00 and 12:59.
+- Holes in the horizon and land popping in on outdoor maps with a clear sky.
 
 ## Launcher
 
@@ -79,7 +81,7 @@ The launcher has the main options. The others are in `mm9revival\mm9revival.ini`
 Made for the English GOG version with the [TELP](https://telp.org/mm9/patches/ptchintro.html) 1.3 patch, on Windows 10
 or 11. Other versions were not tested.
 
-1. Download `MM9Revival-1.0.0.zip` from the
+1. Download `MM9Revival-1.0.1.zip` from the
    [releases page](https://github.com/Fabiano-Gelain/MM9Revival/releases/latest).
 2. Extract it into the game folder (where `lithtech.exe` is).
 3. Run `MM9Revival.exe`.
